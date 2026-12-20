@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Transaction History — SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --green: #0F766E;
+      --green-bg: #F0FDFA;
+      --green-border: #CCFBF1;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 84px;
+      position: relative;
+    }
+
+    /* Top Bar (50px, unchanged) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      background: #F1F5F9;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+
+    .top-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Summary Strip */
+    .summary-card {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .sum-col + .sum-col {
+      padding-left: 16px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .sum-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .sum-val {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex: none;
+      height: 33px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Separate Transaction Cards */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tx-left {
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tx-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .tx-amt-box {
+      text-align: right;
+    }
+
+    .tx-amt {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .tx-amt.out {
+      color: var(--text);
+    }
+
+    .tx-status {
+      margin-top: 3px;
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+    }
+
+    .tx-status.pending {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .receipt-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .receipt-btn:active {
+      background: #E2E8F0;
+    }
+
+    .empty {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Official Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 37, 69, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 456px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(11, 37, 69, 0.24);
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(18px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .r-head {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .r-brand {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .r-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .r-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .r-body {
+      padding: 18px;
+    }
+
+    .r-amount-box {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .r-type {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .r-amount {
+      margin-top: 5px;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.4px;
+    }
+
+    .r-badge {
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+    }
+
+    .r-badge.pending {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .r-rows {
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .r-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .r-row span {
+      color: var(--muted);
+    }
+
+    .r-row strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .r-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-close {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-download {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-download:active {
+      background: var(--navy-mid);
+    }
+
+    /* Bottom Dock (62px, unchanged) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="back-btn" href="wallet.html" aria-label="Back to Wallet">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1>Transaction History</h1>
+      </div>
+      <span class="top-count" id="txCount">6 items</span>
+    </header>
+
+    <main class="content">
+      <section class="summary-card">
+        <div class="sum-col">
+          <div class="sum-label">Total In</div>
+          <div class="sum-val" id="totalIn">25,580.00</div>
+        </div>
+        <div class="sum-col">
+          <div class="sum-label">Total Out</div>
+          <div class="sum-val" id="totalOut">3,000.00</div>
+        </div>
+      </section>
+
+      <div class="filters" role="tablist" aria-label="Filter transactions">
+        <button class="filter-btn active" type="button" data-filter="all">All</button>
+        <button class="filter-btn" type="button" data-filter="topup">Top-Up</button>
+        <button class="filter-btn" type="button" data-filter="withdraw">Withdraw</button>
+        <button class="filter-btn" type="button" data-filter="profit">Profit</button>
+        <button class="filter-btn" type="button" data-filter="commission">Commission</button>
+      </div>
+
+      <section class="tx-list" id="txList"></section>
+    </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item active" href="wallet.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+    <!-- Official Receipt Modal -->
+    <div class="modal-backdrop" id="receiptModal" aria-hidden="true">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+        <div class="r-head">
+          <div>
+            <div class="r-brand" id="receiptTitle">SafeVault BD</div>
+            <div class="r-sub">Official Receipt</div>
+          </div>
+          <button class="r-close" type="button" id="closeReceiptBtn" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="r-body">
+          <div class="r-amount-box">
+            <div class="r-type" id="rType">Top-Up</div>
+            <div class="r-amount" id="rAmount">25,000.00</div>
+            <span class="r-badge" id="rStatus">Completed</span>
+          </div>
+
+          <div class="r-rows" id="rRows"></div>
+
+          <div class="r-actions">
+            <button class="btn-close" type="button" id="cancelReceiptBtn">Close</button>
+            <button class="btn-download" type="button" id="downloadReceiptBtn">Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const transactions = [
+      { id: '8841', category: 'profit', title: 'Fixed Profit Payout', direction: 'in', amount: 10.00, fee: 0.00, method: 'Learners Lock', account: 'SV-48213', date: '19 Dec 2026, 15:11', status: 'Completed' },
+      { id: '7724', category: 'commission', title: 'Refer Commission', direction: 'in', amount: 125.00, fee: 0.00, method: 'Level 1 Bonus', account: 'SV-80412', date: '18 Dec 2026, 14:20', status: 'Completed' },
+      { id: '6510', category: 'topup', title: 'Top-Up', direction: 'in', amount: 25000.00, fee: 0.00, method: 'bKash', account: '017XXXX4412', date: '17 Dec 2026, 17:11', status: 'Completed' },
+      { id: '5402', category: 'withdraw', title: 'Withdraw', direction: 'out', amount: 3000.00, fee: 0.00, method: 'Nagad', account: '018XXXX9921', date: '16 Dec 2026, 11:05', status: 'Pending' },
+      { id: '4198', category: 'commission', title: 'Transfer to Main', direction: 'in', amount: 455.00, fee: 0.00, method: 'Refer Wallet', account: 'Main Wallet', date: '15 Dec 2026, 20:42', status: 'Completed' },
+      { id: '3105', category: 'topup', title: 'Top-Up', direction: 'in', amount: 500.00, fee: 0.00, method: 'Nagad', account: '019XXXX2180', date: '14 Dec 2026, 09:30', status: 'Completed' }
+    ];
+
+    let currentFilter = 'all';
+    let activeTx = null;
+    let toastTimer;
+
+    const txList = document.getElementById('txList');
+    const txCount = document.getElementById('txCount');
+    const modal = document.getElementById('receiptModal');
+    const toast = document.getElementById('toast');
+
+    const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderSummary() {
+      const totalIn = transactions.filter(t => t.direction === 'in').reduce((s, t) => s + t.amount, 0);
+      const totalOut = transactions.filter(t => t.direction === 'out').reduce((s, t) => s + t.amount, 0);
+      document.getElementById('totalIn').textContent = fmt(totalIn);
+      document.getElementById('totalOut').textContent = fmt(totalOut);
+    }
+
+    function renderList() {
+      const list = currentFilter === 'all'
+        ? transactions
+        : transactions.filter(t => t.category === currentFilter);
+
+      txCount.textContent = `${list.length} items`;
+
+      if (!list.length) {
+        txList.innerHTML = `<div class="empty">No transactions found.</div>`;
+        return;
+      }
+
+      txList.innerHTML = list.map(tx => {
+        const sign = tx.direction === 'in' ? '+' : '-';
+        const isPending = tx.status.toLowerCase() === 'pending';
+        return `
+          <div class="tx-card">
+            <div class="tx-left">
+              <div class="tx-title">${tx.title}</div>
+              <div class="tx-meta">${tx.method} · ${tx.date}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amt-box">
+                <div class="tx-amt ${tx.direction === 'out' ? 'out' : ''}">${sign}${fmt(tx.amount)}</div>
+                <span class="tx-status ${isPending ? 'pending' : ''}">${tx.status}</span>
+              </div>
+              <button class="receipt-btn" type="button" data-id="${tx.id}">Receipt</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      txList.querySelectorAll('.receipt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = transactions.find(t => t.id === btn.dataset.id);
+          if (found) openReceipt(found);
+        });
+      });
+    }
+
+    function openReceipt(tx) {
+      activeTx = tx;
+      const net = tx.amount - tx.fee;
+      const isPending = tx.status.toLowerCase() === 'pending';
+
+      document.getElementById('rType').textContent = tx.title;
+      document.getElementById('rAmount').textContent = `${tx.direction === 'in' ? '+' : '-'}${fmt(tx.amount)}`;
+
+      const badge = document.getElementById('rStatus');
+      badge.textContent = tx.status;
+      badge.className = 'r-badge' + (isPending ? ' pending' : '');
+
+      document.getElementById('rRows').innerHTML = `
+        <div class="r-row"><span>Date</span><strong>${tx.date}</strong></div>
+        <div class="r-row"><span>Method</span><strong>${tx.method}</strong></div>
+        <div class="r-row"><span>Account</span><strong>${tx.account}</strong></div>
+        <div class="r-row"><span>Fee</span><strong>${fmt(tx.fee)} BDT</strong></div>
+        <div class="r-row"><span>Net</span><strong>${fmt(net)} BDT</strong></div>
+      `;
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeReceipt() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      activeTx = null;
+    }
+
+    function downloadReceiptAsPNG(tx) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 920;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 800, 920);
+
+      const grad = ctx.createLinearGradient(0, 0, 800, 150);
+      grad.addColorStop(0, '#0B2545');
+      grad.addColorStop(1, '#133A63');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 150);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 32px Arial, sans-serif';
+      ctx.fillText('SafeVault BD', 52, 74);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '19px Arial, sans-serif';
+      ctx.fillText('Official Receipt', 52, 110);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '18px Arial, sans-serif';
+      ctx.fillText(tx.title, 400, 222);
+
+      ctx.fillStyle = '#0B2545';
+      ctx.font = 'bold 52px Arial, sans-serif';
+      ctx.fillText(`${tx.direction === 'in' ? '+' : '-'}${fmt(tx.amount)} BDT`, 400, 286);
+
+      ctx.fillStyle = tx.status === 'Pending' ? '#B45309' : '#0F766E';
+      ctx.font = 'bold 21px Arial, sans-serif';
+      ctx.fillText(tx.status, 400, 330);
+
+      ctx.strokeStyle = '#E5E7EB';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(52, 372);
+      ctx.lineTo(748, 372);
+      ctx.stroke();
+
+      const net = tx.amount - tx.fee;
+      const rows = [
+        ['Date', tx.date],
+        ['Method', tx.method],
+        ['Account', tx.account],
+        ['Fee', `${fmt(tx.fee)} BDT`],
+        ['Net', `${fmt(net)} BDT`]
+      ];
+
+      let y = 445;
+      rows.forEach(([k, v]) => {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '22px Arial, sans-serif';
+        ctx.fillText(k, 52, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.fillText(v, 748, y);
+
+        y += 72;
+      });
+
+      const link = document.createElement('a');
+      link.download = `SafeVault-Receipt-${tx.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Receipt downloaded');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    document.getElementById('closeReceiptBtn').addEventListener('click', closeReceipt);
+    document.getElementById('cancelReceiptBtn').addEventListener('click', closeReceipt);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeReceipt();
+    });
+    document.getElementById('downloadReceiptBtn').addEventListener('click', () => {
+      if (activeTx) downloadReceiptAsPNG(activeTx);
+    });
+
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    const validTabs = ['all', 'topup', 'withdraw', 'profit', 'commission'];
+    if (urlTab && validTabs.includes(urlTab)) {
+      currentFilter = urlTab;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === urlTab);
+      });
+    }
+
+    renderSummary();
+    renderList();
+  </script>
+</body>
+</html>

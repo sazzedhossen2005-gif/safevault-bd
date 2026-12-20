@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fixed Deposit — SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --green: #0F766E;
+      --green-bg: #F0FDFA;
+      --green-border: #CCFBF1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar (50px, matching wallet.html) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+
+    .top-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .top-btn:active {
+      background: #E2E8F0;
+    }
+
+    .content {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 15px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .summary-cell:first-child {
+      padding-right: 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .summary-cell:last-child {
+      padding-left: 16px;
+    }
+
+    .summary-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 2px 0;
+    }
+
+    /* Single Scheme Card */
+    .scheme-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scheme-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scheme-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .rate-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .scheme-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-details {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-details:active {
+      background: var(--navy-mid);
+    }
+
+    /* Bottom Dock Bar (62px) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 15px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(11, 37, 69, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+    a.top-btn, a.btn-details {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    a.btn-details { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <h1>Fixed Deposit</h1>
+      <a class="top-btn" href="my-orders.html">My Orders</a>
+    </header>
+
+    <main class="content">
+      <section class="summary-card" aria-label="Locked deposit summary">
+        <div class="summary-cell">
+          <div class="summary-label">Total Locked</div>
+          <div class="summary-value">500.00</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Active Plans</div>
+          <div class="summary-value">1</div>
+        </div>
+      </section>
+
+      <div class="section-label">Active Scheme</div>
+
+      <section class="scheme-card" aria-label="Learners Fixed Deposit">
+        <div class="scheme-top">
+          <div class="scheme-title">Learners Fixed Deposit</div>
+          <span class="rate-badge">2.0% Daily</span>
+        </div>
+
+        <div class="scheme-meta">
+          <div>
+            <div class="meta-label">Fixed Amount</div>
+            <div class="meta-val">500.00</div>
+          </div>
+          <div>
+            <div class="meta-label">Payout Cycle</div>
+            <div class="meta-val">Every 24h (10.00)</div>
+          </div>
+        </div>
+
+        <a class="btn-details" href="scheme-learners.html">View Details</a>
+      </section>
+    </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item active" href="fixed-deposit.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item" href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    document.querySelectorAll('[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.location.href = btn.getAttribute('data-page');
+      });
+    });
+  </script>
+</body>
+</html>

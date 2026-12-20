@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Events & Circulars · SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --line: #E5E7EB;
+      --line-soft: #F1F5F9;
+      --ink: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --tint: #F1F5F9;
+      --green: #0F766E;
+      --green-bg: #F0FDFA;
+      --green-border: #CCFBF1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #E5E7EB;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+    }
+
+    /* Top Bar (50px) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .back-btn:active { background: #F1F5F9; }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .top-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Segment Tabs: Ongoing / Ended */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab {
+      height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Event Poster Cards */
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-fallback {
+      padding: 20px;
+      text-align: center;
+      color: #FFFFFF;
+    }
+
+    .poster-fallback .pf-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .poster-fallback .pf-big {
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .poster-fallback .pf-sub {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pill.ended {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    .event-body {
+      padding: 15px 16px 16px;
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .event-desc {
+      margin-top: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: #374151;
+    }
+
+    .event-highlights {
+      margin-top: 12px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line-soft);
+      border-radius: 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hl-item span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hl-item strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .event-foot {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .event-foot b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px 18px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Bottom Dock (62px) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active { color: var(--navy); font-weight: 700; }
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="back-btn" href="profile.html" aria-label="Back to Profile">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1>Events &amp; Circulars</h1>
+      </div>
+      <span class="top-count" id="eventCount">1 ongoing</span>
+    </header>
+
+    <main class="content">
+      <div class="tabs" role="tablist" aria-label="Event status">
+        <button class="tab active" type="button" data-tab="ongoing" role="tab" aria-selected="true">Ongoing</button>
+        <button class="tab" type="button" data-tab="ended" role="tab" aria-selected="false">Ended</button>
+      </div>
+
+      <section class="event-list" id="eventList"></section>
+    </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item" href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item active" href="profile.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+  </div>
+
+  <script>
+    const EVENTS_KEY = 'sv_events_config';
+
+    // Admin panel can overwrite localStorage.setItem('sv_events_config', JSON.stringify([...]))
+    const DEFAULT_EVENTS = [
+      {
+        id: 'evt-01',
+        status: 'ongoing',
+        poster: '', // Paste uploaded image URL or base64 data URI from admin panel
+        title: 'New Member Fixed Deposit Bonus',
+        description: 'নতুন কোনো মেম্বার ৫০০ টাকা ফিক্সড ডিপোজিট করলে সাথে সাথে ১০০ টাকা বোনাস পাবেন। এবং তার আপলাইন পাবেন ১২০ টাকা রেফারেল পুরস্কার।',
+        memberBonus: '100 BDT',
+        uplineReward: '120 BDT',
+        date: 'Started: 20 Dec 2026',
+        ref: 'CIR-2026-05'
+      },
+      {
+        id: 'evt-02',
+        status: 'ended',
+        poster: '',
+        title: 'Early Launch Onboarding Offer',
+        description: 'প্রাথমিক লঞ্চ অফারটি নির্ধারিত সময় শেষে বন্ধ হয়ে গেছে। পরবর্তী অফারগুলোর জন্য Ongoing সেকশনে চোখ রাখুন।',
+        memberBonus: '—',
+        uplineReward: '—',
+        date: 'Ended: 15 Nov 2026',
+        ref: 'CIR-2026-01'
+      }
+    ];
+
+    let currentTab = 'ongoing';
+
+    function loadEvents() {
+      try {
+        const raw = localStorage.getItem(EVENTS_KEY);
+        if (!raw) return DEFAULT_EVENTS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_EVENTS;
+      } catch (e) {
+        return DEFAULT_EVENTS;
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderEvents() {
+      const all = loadEvents();
+      const filtered = all.filter(ev => (ev.status || 'ongoing').toLowerCase() === currentTab);
+      const countEl = document.getElementById('eventCount');
+      countEl.textContent = `${filtered.length} ${currentTab}`;
+
+      const listEl = document.getElementById('eventList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-box">No ${currentTab} events right now.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ev => {
+        const isOngoing = (ev.status || 'ongoing').toLowerCase() === 'ongoing';
+        const posterHTML = ev.poster
+          ? `<img src="${esc(ev.poster)}" alt="${esc(ev.title)}" />`
+          : `
+            <div class="poster-fallback">
+              <div class="pf-label">SafeVault BD · Official Notice</div>
+              <div class="pf-big">${esc(ev.title)}</div>
+              <div class="pf-sub">Admin panel থেকে poster আপলোড করলে এখানে দেখাবে</div>
+            </div>
+          `;
+
+        const showHighlights = ev.memberBonus || ev.uplineReward;
+        const hlHTML = showHighlights ? `
+          <div class="event-highlights">
+            <div class="hl-item">
+              <span>New Member Bonus</span>
+              <strong>${esc(ev.memberBonus || '—')}</strong>
+            </div>
+            <div class="hl-item">
+              <span>Upline Reward</span>
+              <strong>${esc(ev.uplineReward || '—')}</strong>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="event-card">
+            <div class="poster-box">
+              ${posterHTML}
+              <span class="status-pill ${isOngoing ? '' : 'ended'}">${isOngoing ? 'Ongoing' : 'Ended'}</span>
+            </div>
+            <div class="event-body">
+              <h2 class="event-title">${esc(ev.title)}</h2>
+              <p class="event-desc">${esc(ev.description)}</p>
+              ${hlHTML}
+              <div class="event-foot">
+                <span>${esc(ev.date || '')}</span>
+                <b>${esc(ev.ref || '')}</b>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        currentTab = btn.dataset.tab;
+        renderEvents();
+      });
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === EVENTS_KEY) renderEvents();
+    });
+
+    renderEvents();
+  </script>
+</body>
+</html>

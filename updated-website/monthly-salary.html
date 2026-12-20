@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monthly Salary · SafeVault BD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0B2545; --navy-mid:#133A63; --navy-accent:#1D4E89;
+  --bg:#F5F6F8; --surface:#FFFFFF; --border:#E5E7EB; --border-light:#F1F5F9;
+  --text:#111827; --muted:#6B7280; --subtle:#9CA3AF;
+  --danger:#B91C1C; --danger-bg:#FEF2F2; --danger-border:#FECACA; --icon-bg:#F1F5F9;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:#E5E7EB;color:var(--text);
+  display:flex;justify-content:center;
+  font-variant-numeric:tabular-nums;
+}
+.shell{
+  width:100%;max-width:480px;min-height:100vh;background:var(--bg);
+  padding-bottom:84px;position:relative;
+}
+
+/* Top Bar (50px, matching wallet & invite pages) */
+.top-bar{
+  position:sticky;top:0;z-index:40;height:50px;
+  padding-top:env(safe-area-inset-top,0px);box-sizing:content-box;
+  display:flex;align-items:center;justify-content:space-between;
+  padding-left:16px;padding-right:16px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.top-left{display:flex;align-items:center;gap:8px;min-width:0}
+.back{
+  width:36px;height:36px;margin-left:-6px;border:none;border-radius:9px;background:transparent;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--navy-deep);text-decoration:none;flex-shrink:0;cursor:pointer;
+}
+.back:active{background:#F1F5F9}
+.back svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top-bar h1{
+  font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.top-link{font-size:12px;font-weight:600;color:var(--navy-deep);text-decoration:none;white-space:nowrap}
+
+.content{padding:12px 14px 0}
+
+.target{background:linear-gradient(160deg,#0B2545 0%,#133A63 100%);border-radius:12px;padding:18px 16px 16px;color:#fff;margin-bottom:12px}
+.target-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.target-top .t-label{font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+.chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;white-space:nowrap}
+.t-remain{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:10px;line-height:1.1}
+.t-sub{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;font-weight:500}
+.t-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:16px;overflow:hidden}
+.t-bar i{display:block;height:100%;width:0;background:#FFFFFF;border-radius:999px;transition:width .5s ease}
+.t-cols{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.t-cols div + div{padding-left:16px;border-left:1px solid rgba(255,255,255,.14)}
+.t-cols span{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.65)}
+.t-cols b{display:block;font-size:18px;font-weight:800;margin-top:3px}
+
+.hidden{display:none}
+.btn.full{width:100%;height:46px;border-radius:12px;font-size:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:14px;font-weight:500;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;outline:none}
+.field textarea{resize:none;height:76px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy-accent);background:#fff}
+.err{font-size:12px;font-weight:600;color:var(--danger);margin-top:6px;display:none}
+.field.bad input,.field.bad select{border-color:var(--danger-border);background:var(--danger-bg)}
+.field.bad .err{display:block}
+.done{text-align:center;padding:28px 16px}
+.done .pill{display:inline-block;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+.done h2{font-size:18px;font-weight:800;color:var(--navy-deep);margin-top:14px}
+.done p{font-size:13px;line-height:1.6;color:var(--muted);margin:8px auto 18px;max-width:32ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.label{font-size:12px;font-weight:600;color:var(--muted)}
+.big{font-size:28px;font-weight:800;color:var(--navy-deep);letter-spacing:-.01em;margin-top:4px}
+.sum-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sum-right{text-align:right}
+.sum-right b{display:block;font-size:15px;font-weight:700;color:var(--navy-deep);margin-top:4px}
+.bar{height:6px;border-radius:999px;background:var(--border-light);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--navy-accent);border-radius:999px;transition:width .4s ease}
+.hint{margin-top:8px;font-size:12px;color:var(--muted)}
+
+.section-title{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+
+.rank-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border-light)}
+.rank-no{width:36px;height:36px;border-radius:10px;background:var(--icon-bg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--navy-deep);flex-shrink:0}
+.rank-title{flex:1;min-width:0}
+.rank-title b{display:block;font-size:16px;font-weight:800;color:var(--navy-deep)}
+.rank-title span{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--icon-bg);color:var(--navy-accent);white-space:nowrap}
+.tag.locked{color:var(--muted)}
+.tag.proc{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+
+.benefit{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border-light)}
+.benefit:last-child{border-bottom:0;padding-bottom:0}
+.benefit-main{flex:1;min-width:0}
+.benefit-main span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.benefit-main b{display:block;font-size:18px;font-weight:800;color:var(--text);margin-top:2px}
+.btn{border:0;border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;height:38px;padding:0 16px;cursor:pointer;background:var(--navy-deep);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn:active{background:var(--navy-mid)}
+.btn.off{background:var(--icon-bg);color:var(--subtle);pointer-events:none}
+.btn.wait{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border);pointer-events:none}
+.btn:focus-visible,.back:focus-visible,.nav-item:focus-visible{outline:2px solid var(--navy-accent);outline-offset:2px}
+
+.notes{font-size:13px;line-height:1.6;color:var(--muted)}
+.notes li{margin-left:18px;margin-bottom:6px}
+.notes li:last-child{margin-bottom:0}
+
+/* Bottom Dock (62px, matching wallet & invite pages) */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:62px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--surface);border-top:1px solid var(--border);z-index:50;
+}
+.nav-item{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  text-decoration:none;color:var(--muted);font-size:11px;font-weight:500;
+}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--navy-deep);font-weight:700}
+.nav-item.active::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:32px;height:2.5px;background:var(--navy-deep);border-radius:0 0 2px 2px;
+}
+
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="top-bar">
+    <div class="top-left">
+      <a class="back-btn" id="backLink" href="profile.html" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <h1 id="pageTitle">Monthly Salary</h1>
+    </div>
+    <a class="top-link" href="members.html">Team</a>
+  </header>
+
+  <main class="content" id="viewMain">
+
+    <section class="target" aria-label="Your target">
+      <div class="target-top">
+        <span class="t-label">Your target</span>
+        <span class="chip" id="curRank">No rank yet</span>
+      </div>
+      <div class="t-remain" id="tRemain">0</div>
+      <div class="t-sub" id="tSub"></div>
+      <div class="t-bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="t-cols">
+        <div><span>Your first level</span><b id="depTotal">0</b></div>
+        <div><span id="needLabel">Needed</span><b id="needTotal">0</b></div>
+      </div>
+    </section>
+
+    <div class="section-title">Ranks</div>
+    <div id="ranks"></div>
+
+    <div class="section-title">Good to know</div>
+    <section class="card">
+      <ul class="notes">
+        <li>Only deposits from members you invited directly are counted.</li>
+        <li>Each cash reward can be claimed once. Monthly salary can be applied for once every month.</li>
+        <li>After you apply, the status shows Processing until it is reviewed.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <main class="content hidden" id="viewApply">
+
+    <section class="card">
+      <div class="sum-row">
+        <div>
+          <div class="label" id="amtLabel">Amount</div>
+          <div class="big" id="amt">0</div>
+        </div>
+        <div class="sum-right">
+          <div class="label">Rank</div>
+          <b id="rankName"></b>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="formCard">
+      <div class="field" id="f-name">
+        <label for="name">Full name</label>
+        <input id="name" type="text" autocomplete="name" placeholder="Your full name">
+        <div class="err">Enter your full name.</div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="phone">Mobile number</label>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX">
+        <div class="err">Enter a valid 11-digit mobile number.</div>
+      </div>
+      <div class="field" id="f-method">
+        <label for="method">Receive via</label>
+        <select id="method">
+          <option value="">Select a method</option>
+          <option>bKash</option>
+          <option>Nagad</option>
+          <option>Bank transfer</option>
+        </select>
+        <div class="err">Select how you want to receive it.</div>
+      </div>
+      <div class="field" id="f-acc">
+        <label for="acc">Account number</label>
+        <input id="acc" type="text" inputmode="numeric" placeholder="Account or wallet number">
+        <div class="err">Enter your account number.</div>
+      </div>
+      <div class="field">
+        <label for="note">Note (optional)</label>
+        <textarea id="note" placeholder="Anything we should know"></textarea>
+      </div>
+      <button class="btn full" id="submitBtn" type="button">Submit application</button>
+    </section>
+
+    <section class="card done hidden" id="doneCard" role="status" aria-live="polite">
+      <span class="pill">Processing</span>
+      <h2>Application received</h2>
+      <p>Your application is being processed. You can check the status on the Monthly Salary page.</p>
+      <a class="btn full" href="monthly-salary.html">Back to Monthly Salary</a>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item" href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item active" href="profile.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+</div>
+
+<script>
+(function(){
+  /* ---- Edit these values ---- */
+  var CUR = '';
+  var firstLevelDeposit = 12000;
+  var RANKS = [
+    { n:1, name:'Keystone',  need:5000,  reward:500,  salary:500  },
+    { n:2, name:'Sentinel',  need:20000, reward:2500, salary:2000 },
+    { n:3, name:'Sovereign', need:50000, reward:7000, salary:5000 }
+  ];
+  /* --------------------------- */
+
+  function fmt(v){ return CUR + Number(v).toLocaleString('en-US'); }
+  var month = new Date().toISOString().slice(0,7);
+
+  function load(){
+    try { return JSON.parse(localStorage.getItem('sv_salary_apps') || '{}'); }
+    catch(e){ return {}; }
+  }
+  var apps = load();
+
+  function status(type, rank){
+    var a = apps[type + '-' + rank.n];
+    if (!a) return null;
+    if (type === 'salary' && a.month !== month) return null;
+    return a.status;
+  }
+
+  var reached = RANKS.filter(function(r){ return firstLevelDeposit >= r.need; });
+  var cur = reached.length ? reached[reached.length - 1] : null;
+  var next = RANKS.filter(function(r){ return firstLevelDeposit < r.need; })[0];
+
+  document.getElementById('depTotal').textContent = fmt(firstLevelDeposit);
+  document.getElementById('curRank').textContent = cur ? cur.name : 'No rank yet';
+
+  var bar = document.getElementById('bar');
+  if (next) {
+    var base = cur ? cur.need : 0;
+    var pct = Math.max(0, Math.min(100, (firstLevelDeposit - base) / (next.need - base) * 100));
+    bar.style.width = pct + '%';
+    document.getElementById('tRemain').textContent = fmt(next.need - firstLevelDeposit);
+    document.getElementById('tSub').textContent = 'more needed to reach ' + next.name;
+    document.getElementById('needLabel').textContent = 'Needed for ' + next.name;
+    document.getElementById('needTotal').textContent = fmt(next.need);
+  } else {
+    bar.style.width = '100%';
+    document.getElementById('tRemain').textContent = 'Complete';
+    document.getElementById('tSub').textContent = 'You have reached the highest rank';
+    document.getElementById('needLabel').textContent = 'Top target';
+    document.getElementById('needTotal').textContent = fmt(RANKS[RANKS.length - 1].need);
+  }
+
+  function action(type, r, unlocked){
+    var s = status(type, r);
+    if (s) return '<span class="btn wait">' + s + '</span>';
+    if (!unlocked) return '<span class="btn off">Locked</span>';
+    return '<a class="btn" href="#apply-' + type + '-' + r.n + '">Apply</a>';
+  }
+
+  function renderRanks(){
+    var html = RANKS.map(function(r){
+      var unlocked = firstLevelDeposit >= r.need;
+      var tag = unlocked ? '<span class="tag">Unlocked</span>' : '<span class="tag locked">Locked</span>';
+      return '' +
+      '<section class="card">' +
+        '<div class="rank-head">' +
+          '<div class="rank-no">' + r.n + '</div>' +
+          '<div class="rank-title"><b>' + r.name + '</b><span>' + (unlocked ? 'First-level target ' + fmt(r.need) + ' reached' : 'Target ' + fmt(r.need) + ' · ' + fmt(r.need - firstLevelDeposit) + ' to go') + '</span></div>' +
+          tag +
+        '</div>' +
+        '<div class="benefit">' +
+          '<div class="benefit-main"><span>Cash reward</span><b>' + fmt(r.reward) + '</b></div>' +
+          action('reward', r, unlocked) +
+        '</div>' +
+        '<div class="benefit">' +
+          '<div class="benefit-main"><span>Monthly salary</span><b>' + fmt(r.salary) + '</b></div>' +
+          action('salary', r, unlocked) +
+        '</div>' +
+      '</section>';
+    }).join('');
+    document.getElementById('ranks').innerHTML = html;
+  }
+  renderRanks();
+
+  var viewMain = document.getElementById('viewMain');
+  var viewApply = document.getElementById('viewApply');
+  var pageTitle = document.getElementById('pageTitle');
+  var backLink = document.getElementById('backLink');
+  var formCard = document.getElementById('formCard');
+  var doneCard = document.getElementById('doneCard');
+  var current = null;
+
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function mark(id, bad){ document.getElementById('f-' + id).classList.toggle('bad', bad); return !bad; }
+
+  function showMain(){
+    viewApply.classList.add('hidden');
+    viewMain.classList.remove('hidden');
+    pageTitle.textContent = 'Monthly Salary';
+    backLink.href = 'profile.html';
+    renderRanks();
+    window.scrollTo(0, 0);
+  }
+
+  function showApply(type, r){
+    current = { type: type, rank: r };
+    ['name','phone','acc','note'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('method').value = '';
+    ['name','phone','method','acc'].forEach(function(id){ mark(id, false); });
+    formCard.classList.remove('hidden');
+    doneCard.classList.add('hidden');
+    pageTitle.textContent = type === 'reward' ? 'Apply for Cash Reward' : 'Apply for Monthly Salary';
+    document.getElementById('amtLabel').textContent = type === 'reward' ? 'Cash reward' : 'Monthly salary';
+    document.getElementById('amt').textContent = fmt(r[type]);
+    document.getElementById('rankName').textContent = r.name;
+    backLink.href = '#';
+    viewMain.classList.add('hidden');
+    viewApply.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  function route(){
+    var m = /^#apply-(reward|salary)-(\d)$/.exec(location.hash);
+    var r = m && RANKS[Number(m[2]) - 1];
+    if (r && firstLevelDeposit >= r.need && !status(m[1], r)) { showApply(m[1], r); }
+    else { showMain(); }
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', function(){
+    var ok = true;
+    ok = mark('name', val('name').length < 3) && ok;
+    ok = mark('phone', !/^01\d{9}$/.test(val('phone').replace(/\s|-/g, ''))) && ok;
+    ok = mark('method', !val('method')) && ok;
+    ok = mark('acc', val('acc').length < 5) && ok;
+    if (!ok || !current) return;
+
+    apps[current.type + '-' + current.rank.n] = { status: 'Processing', month: month, at: Date.now() };
+    try { localStorage.setItem('sv_salary_apps', JSON.stringify(apps)); } catch(e){}
+
+    formCard.classList.add('hidden');
+    doneCard.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

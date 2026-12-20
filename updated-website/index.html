@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SafeVault BD — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+      --navy-hover: #133A63;
+      --emerald: #0F766E;
+      --emerald-bg: #F0FDFA;
+      --emerald-border: #99F6E4;
+      --amber: #D97706;
+      --crimson: #B91C1C;
+      --crimson-bg: #FEF2F2;
+      --canvas: #FFFFFF;
+      --backdrop: #E5E7EB;
+      --line: #E5E7EB;
+      --line-focus: #0B2545;
+      --ink: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --field-bg: #FFFFFF;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--backdrop);
+      color: var(--ink);
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body[data-lang="bn"] {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* Crisp Full-Height Mobile Frame */
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      padding: max(18px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+      border-left: 1px solid rgba(226, 232, 240, 0.65);
+      border-right: 1px solid rgba(226, 232, 240, 0.65);
+    }
+
+    /* Minimal Top Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+    }
+
+    /* Segmented EN | বাংলা Toggle Pill */
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease);
+      line-height: 1.1;
+    }
+
+    .lang-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Content Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.18s var(--ease);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Headings */
+    .head {
+      margin-bottom: 26px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 0 14px;
+    }
+
+    .back-btn:active {
+      color: var(--navy);
+    }
+
+    .head h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .head p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Form System */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .req {
+      color: var(--crimson);
+      margin-left: 2px;
+    }
+
+    .req-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--field-bg);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 0 14px;
+      outline: none;
+      transition: border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+    }
+
+    .input::placeholder {
+      color: var(--subtle);
+      font-weight: 400;
+    }
+
+    .input:focus {
+      border-color: var(--line-focus);
+      box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.07);
+    }
+
+    .input.is-invalid {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.06);
+    }
+
+    .input.is-valid {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.06);
+    }
+
+    .input:disabled {
+      background: #F8FAFC;
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    /* +880 Prefix */
+    .prefix {
+      position: absolute;
+      left: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .input.has-prefix {
+      padding-left: 62px;
+      letter-spacing: 0.3px;
+    }
+
+    .input.has-eye {
+      padding-right: 42px;
+    }
+
+    .input.has-check {
+      padding-right: 38px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 7px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .eye-btn:active {
+      background: #F1F5F9;
+      color: var(--ink);
+    }
+
+    .field-check {
+      position: absolute;
+      right: 12px;
+      color: var(--emerald);
+      display: none;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .field-check.show {
+      display: flex;
+    }
+
+    /* Inline Phone + Send OTP */
+    .phone-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .phone-row .input-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-otp {
+      height: 46px;
+      padding: 0 15px;
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s var(--ease);
+    }
+
+    .btn-otp:active {
+      background: #F1F5F9;
+    }
+
+    .btn-otp:disabled {
+      border-color: var(--line);
+      background: #F8FAFC;
+      color: var(--subtle);
+      cursor: not-allowed;
+    }
+
+    .verified-inline {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verified-inline.show {
+      display: inline-flex;
+    }
+
+    .v-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .input:disabled,
+    .input[readonly] {
+      background: #F8FAFC;
+      color: var(--muted);
+      border-color: var(--emerald-border);
+      cursor: not-allowed;
+    }
+
+    /* Inline Error & Success Copy */
+    .msg-err {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--crimson);
+      line-height: 1.35;
+    }
+
+    .msg-err.show {
+      display: block;
+    }
+
+    .msg-ok {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+
+    .msg-ok.show {
+      display: flex;
+    }
+
+    /* 3-Level Password Strength Meter */
+    .strength-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .s-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      transition: background 0.2s var(--ease);
+    }
+
+    .strength-wrap[data-level="weak"] .s-bar:nth-child(1) {
+      background: var(--crimson);
+    }
+
+    .strength-wrap[data-level="medium"] .s-bar:nth-child(1),
+    .strength-wrap[data-level="medium"] .s-bar:nth-child(2) {
+      background: var(--amber);
+    }
+
+    .strength-wrap[data-level="strong"] .s-bar {
+      background: var(--emerald);
+    }
+
+    .strength-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      min-height: 16px;
+    }
+
+    .strength-label {
+      color: var(--muted);
+    }
+
+    .strength-wrap[data-level="weak"] .strength-label { color: var(--crimson); }
+    .strength-wrap[data-level="medium"] .strength-label { color: var(--amber); }
+    .strength-wrap[data-level="strong"] .strength-label { color: var(--emerald); }
+
+    .strength-tip {
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Flat Inline OTP Row */
+    .otp-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.26s var(--ease), opacity 0.2s var(--ease);
+    }
+
+    .otp-drawer.open {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    .otp-inner {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .otp-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .otp-top-line span:first-child {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .otp-demo {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .otp-demo strong {
+      color: var(--navy);
+      letter-spacing: 0.6px;
+    }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .otp-grid.shake {
+      animation: shake 0.32s var(--ease);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    .otp-cell {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #F8FAFC;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      outline: none;
+      transition: border-color 0.14s var(--ease), background 0.14s var(--ease);
+    }
+
+    .otp-cell:focus {
+      border-color: var(--navy);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(11, 37, 69, 0.08);
+    }
+
+    .otp-cell.error {
+      border-color: var(--crimson);
+      background: var(--crimson-bg);
+      color: var(--crimson);
+    }
+
+    .otp-bottom-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .resend-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: not-allowed;
+      padding: 4px 0;
+    }
+
+    .resend-btn.ready {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .btn-verify {
+      height: 36px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-verify:active {
+      background: var(--navy-hover);
+    }
+
+    /* Forgot Link & Primary Button */
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .text-btn:active {
+      opacity: 0.7;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.14s var(--ease), transform 0.12s var(--ease);
+    }
+
+    .btn-primary:active {
+      background: var(--navy-hover);
+      transform: scale(0.99);
+    }
+
+    /* Switch View Footer */
+    .switch-line {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Forgot Step Blocks */
+    .step-block {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-block.active {
+      display: flex;
+      animation: fadeSlide 0.18s var(--ease);
+    }
+
+    .success-state {
+      text-align: center;
+      padding: 24px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-state h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .success-state p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 300px;
+    }
+
+    /* Bottom Security Note */
+    .security-foot {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Minimal Toast */
+    .toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(11, 37, 69, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-lang="en">
+  <div class="shell">
+    <!-- Minimalist Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <span class="brand-text">SafeVault BD</span>
+      </div>
+
+      <div class="lang-pill" role="group" aria-label="Language selector">
+        <button class="lang-btn active" type="button" data-lang-btn="en">EN</button>
+        <button class="lang-btn" type="button" data-lang-btn="bn">বাংলা</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- ==================== 1. LOGIN ==================== -->
+      <section id="view-login" class="view active" aria-labelledby="loginTitle">
+        <div class="head">
+          <h1 id="loginTitle" data-i18n="loginTitle">Sign In</h1>
+          <p data-i18n="loginSub">Access your SafeVault BD account with your mobile number.</p>
+        </div>
+
+        <form class="form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginPhone" data-i18n="mobileLabel">Mobile Number</label>
+            <div class="input-wrap">
+              <span class="prefix">+880</span>
+              <input id="loginPhone" class="input has-prefix" type="tel" inputmode="numeric" maxlength="10" placeholder="1712345678" autocomplete="tel-national" />
+            </div>
+            <span class="msg-err" id="loginPhoneErr"></span>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword" data-i18n="passwordLabel">Password</label>
+            <div class="input-wrap">
+              <input id="loginPassword" class="input has-eye" type="password" data-i18n-ph="passwordPh" placeholder="Enter your password" autocomplete="current-password" />
+              <button class="eye-btn" type="button" data-toggle="loginPassword" aria-label="Toggle password visibility"></button>
+            </div>
+            <span class="msg-err" id="loginPassErr"></span>
+          </div>
+
+          <div class="forgot-row">
+            <button class="text-btn" type="button" onclick="switchView('forgot')" data-i18n="forgotLink">Forgot Password?</button>
+          </div>
+
+          <button class="btn-primary" type="submit" data-i18n="signInBtn">Sign In</button>
+        </form>
+
+        <div class="switch-line">
+          <span data-i18n="noAccount">New to SafeVault BD?</span>
+          <button class="text-btn" type="button" onclick="switchView('register')" data-i18n="createAccountLink">Create Account</button>
+        </div>
+      </section>
+
+      <!-- ==================== 2. REGISTRATION ==================== -->
+      <section id="view-register" class="view" aria-labelledby="regTitle">
+        <div class="head">
+          <h1 id="regTitle" data-i18n="regTitle">Create Account</h1>
+          <p data-i18n="regSub">Verify your mobile number and enter a valid referral code.</p>
+        </div>
+
+        <form class="form" id="regForm" novalidate>
+          <div class="field">
+            <label for="regName"><span data-i18n="fullNameLabel">Full Name</span><span class="req">*</span></label>
+            <input id="regName" class="input" type="text" data-i18n-ph="fullNamePh" placeholder="e.g. Ayesha Rahman" autocomplete="name" />
+            <span class="msg-err" id="regNameErr"></span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="regPhone"><span data-i18n="mobileLabel">Mobile Number</span><span class="req">*</span></label>
+              <div class="verified-inline" id="regVerifiedWrap">
+                <span class="v-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="verifiedLabel">Verified</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="phone-row">
+              <div class="input-wrap">
+                <span class="prefix">+880</span>
+                <input id="regPhone" class="input has-prefix" type="tel" inputmode="numeric" maxlength="10" placeholder="1712345678" autocomplete="tel-national" />
+              </div>
+              <button class="btn-otp" type="button" id="regSendOtpBtn" data-i18n="sendOtpBtn">Send OTP</button>
+            </div>
+            <span class="msg-err" id="regPhoneErr"></span>
+
+            <!-- Inline 6-digit OTP row -->
+            <div class="otp-drawer" id="regOtpDrawer">
+              <div class="otp-inner">
+                <div class="otp-top-line">
+                  <span data-i18n="otpTitle">Enter 6-digit SMS code</span>
+                  <span class="otp-demo"><span data-i18n="demoLabel">Demo</span>: <strong>123456</strong></span>
+                </div>
+                <div class="otp-grid" id="regOtpGrid">
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+                </div>
+                <span class="msg-err" id="regOtpErr"></span>
+                <div class="otp-bottom-line">
+                  <button type="button" class="resend-btn" id="regResendBtn" disabled></button>
+                  <button type="button" class="btn-verify" id="regVerifyBtn" data-i18n="verifyBtn">Verify</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regPassword"><span data-i18n="passwordLabel">Password</span><span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="regPassword" class="input has-eye" type="password" data-i18n-ph="newPasswordPh" placeholder="Create a password" autocomplete="new-password" />
+              <button class="eye-btn" type="button" data-toggle="regPassword" aria-label="Toggle password visibility"></button>
+            </div>
+            <!-- 3-Level Password Strength Meter -->
+            <div class="strength-wrap" id="regStrength" data-level="none">
+              <div class="strength-bars">
+                <span class="s-bar"></span>
+                <span class="s-bar"></span>
+                <span class="s-bar"></span>
+              </div>
+              <div class="strength-meta">
+                <span class="strength-label" id="regStrengthLabel"></span>
+                <span class="strength-tip" data-i18n="strengthTip">Medium or Strong required</span>
+              </div>
+            </div>
+            <span class="msg-err" id="regPassErr"></span>
+          </div>
+
+          <div class="field">
+            <label for="regConfirm"><span data-i18n="confirmPasswordLabel">Confirm Password</span><span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="regConfirm" class="input has-eye" type="password" data-i18n-ph="confirmPasswordPh" placeholder="Re-enter password" autocomplete="new-password" />
+              <button class="eye-btn" type="button" data-toggle="regConfirm" aria-label="Toggle password visibility"></button>
+            </div>
+            <span class="msg-err" id="regConfirmErr"></span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="regReferral"><span data-i18n="referralLabel">Referral Code</span><span class="req">*</span></label>
+              <span class="req-tag" data-i18n="requiredTag">Required</span>
+            </div>
+            <div class="input-wrap">
+              <input id="regReferral" class="input has-check" type="text" data-i18n-ph="referralPh" placeholder="Enter valid referral code" autocomplete="off" style="text-transform:uppercase;" />
+              <span class="field-check" id="regRefCheck" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <span class="msg-ok" id="regRefOk">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="refValidMsg">Valid referral code</span>
+            </span>
+            <span class="msg-err" id="regRefErr"></span>
+          </div>
+
+          <button class="btn-primary" type="submit" data-i18n="createAccountBtn">Create Account</button>
+        </form>
+
+        <div class="switch-line">
+          <span data-i18n="haveAccount">Already have an account?</span>
+          <button class="text-btn" type="button" onclick="switchView('login')" data-i18n="signInLink">Sign In</button>
+        </div>
+      </section>
+
+      <!-- ==================== 3. FORGOT PASSWORD ==================== -->
+      <section id="view-forgot" class="view" aria-labelledby="forgotTitle">
+        <div class="head">
+          <button class="back-btn" type="button" onclick="switchView('login')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span data-i18n="backToLogin">Back to Sign In</span>
+          </button>
+          <h1 id="forgotTitle" data-i18n="forgotTitle">Reset Password</h1>
+          <p id="forgotSub" data-i18n="forgotSub">Verify your registered mobile number to set a new password.</p>
+        </div>
+
+        <!-- Step 1 & 2 -->
+        <div class="step-block active" id="fpStep1">
+          <div class="field">
+            <div class="label-row">
+              <label for="fpPhone"><span data-i18n="regMobileLabel">Registered Mobile Number</span><span class="req">*</span></label>
+              <div class="verified-inline" id="fpVerifiedWrap">
+                <span class="v-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="verifiedLabel">Verified</span>
+                </span>
+              </div>
+            </div>
+            <div class="phone-row">
+              <div class="input-wrap">
+                <span class="prefix">+880</span>
+                <input id="fpPhone" class="input has-prefix" type="tel" inputmode="numeric" maxlength="10" placeholder="1712345678" autocomplete="tel-national" />
+              </div>
+              <button class="btn-otp" type="button" id="fpSendOtpBtn" data-i18n="sendOtpBtn">Send OTP</button>
+            </div>
+            <span class="msg-err" id="fpPhoneErr"></span>
+
+            <div class="otp-drawer" id="fpOtpDrawer">
+              <div class="otp-inner">
+                <div class="otp-top-line">
+                  <span data-i18n="otpTitle">Enter 6-digit SMS code</span>
+                  <span class="otp-demo"><span data-i18n="demoLabel">Demo</span>: <strong>123456</strong></span>
+                </div>
+                <div class="otp-grid" id="fpOtpGrid">
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+                  <input class="otp-cell" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+                </div>
+                <span class="msg-err" id="fpOtpErr"></span>
+                <div class="otp-bottom-line">
+                  <button type="button" class="resend-btn" id="fpResendBtn" disabled></button>
+                  <button type="button" class="btn-verify" id="fpVerifyBtn" data-i18n="verifyCodeBtn">Verify Code</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: New Password -->
+        <form class="step-block" id="fpStep3" novalidate>
+          <div class="field">
+            <label for="fpNewPass"><span data-i18n="newPasswordLabel">New Password</span><span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="fpNewPass" class="input has-eye" type="password" data-i18n-ph="newPasswordPh" placeholder="Create a password" autocomplete="new-password" />
+              <button class="eye-btn" type="button" data-toggle="fpNewPass" aria-label="Toggle password visibility"></button>
+            </div>
+            <div class="strength-wrap" id="fpStrength" data-level="none">
+              <div class="strength-bars">
+                <span class="s-bar"></span>
+                <span class="s-bar"></span>
+                <span class="s-bar"></span>
+              </div>
+              <div class="strength-meta">
+                <span class="strength-label" id="fpStrengthLabel"></span>
+                <span class="strength-tip" data-i18n="strengthTip">Medium or Strong required</span>
+              </div>
+            </div>
+            <span class="msg-err" id="fpNewPassErr"></span>
+          </div>
+
+          <div class="field">
+            <label for="fpConfirmPass"><span data-i18n="confirmNewPassLabel">Confirm New Password</span><span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="fpConfirmPass" class="input has-eye" type="password" data-i18n-ph="confirmPasswordPh" placeholder="Re-enter password" autocomplete="new-password" />
+              <button class="eye-btn" type="button" data-toggle="fpConfirmPass" aria-label="Toggle password visibility"></button>
+            </div>
+            <span class="msg-err" id="fpConfirmPassErr"></span>
+          </div>
+
+          <button class="btn-primary" type="submit" data-i18n="resetPassBtn">Reset Password</button>
+        </form>
+
+        <!-- Step 4: Success -->
+        <div class="step-block" id="fpSuccess">
+          <div class="success-state">
+            <div class="success-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h2 data-i18n="fpSuccessTitle">Password Updated</h2>
+            <p data-i18n="fpSuccessSub">Your password has been reset successfully. You can now sign in with your new password.</p>
+            <button class="btn-primary" type="button" style="margin-top:8px;" onclick="switchView('login')" data-i18n="backToLoginBtn">Back to Sign In</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="security-foot">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span data-i18n="securityFoot">256-bit Encrypted · SafeVault BD</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    /**
+     * ADMIN-CONFIGURABLE SETTINGS
+     * Connect these values to your backend API / admin panel in production.
+     */
+    const AUTH_CONFIG = {
+      demoOtp: '123456',
+      resendSeconds: 300, // 05:00 countdown
+      validReferralCodes: ['SVBD2026', 'SV1001', 'ADMIN01', 'SAFE500']
+    };
+
+    const I18N = {
+      en: {
+        docTitleLogin: 'SafeVault BD — Sign In',
+        docTitleRegister: 'SafeVault BD — Create Account',
+        docTitleForgot: 'SafeVault BD — Reset Password',
+        loginTitle: 'Sign In',
+        loginSub: 'Access your SafeVault BD account with your mobile number.',
+        regTitle: 'Create Account',
+        regSub: 'Verify your mobile number and enter a valid referral code.',
+        forgotTitle: 'Reset Password',
+        forgotSub: 'Verify your registered mobile number to set a new password.',
+        forgotSubStep3: 'Create a strong new password for your account.',
+        mobileLabel: 'Mobile Number',
+        regMobileLabel: 'Registered Mobile Number',
+        passwordLabel: 'Password',
+        passwordPh: 'Enter your password',
+        newPasswordLabel: 'New Password',
+        newPasswordPh: 'Create a password',
+        confirmPasswordLabel: 'Confirm Password',
+        confirmNewPassLabel: 'Confirm New Password',
+        confirmPasswordPh: 'Re-enter password',
+        fullNameLabel: 'Full Name',
+        fullNamePh: 'e.g. Ayesha Rahman',
+        referralLabel: 'Referral Code',
+        referralPh: 'Enter valid referral code',
+        requiredTag: 'Required',
+        forgotLink: 'Forgot Password?',
+        signInBtn: 'Sign In',
+        createAccountBtn: 'Create Account',
+        createAccountLink: 'Create Account',
+        signInLink: 'Sign In',
+        noAccount: 'New to SafeVault BD?',
+        haveAccount: 'Already have an account?',
+        backToLogin: 'Back to Sign In',
+        backToLoginBtn: 'Back to Sign In',
+        sendOtpBtn: 'Send OTP',
+        otpSentBtn: 'OTP Sent',
+        otpTitle: 'Enter 6-digit SMS code',
+        demoLabel: 'Demo',
+        verifyBtn: 'Verify',
+        verifyCodeBtn: 'Verify Code',
+        resendIn: (t) => `Resend SMS in ${t}`,
+        resendReady: 'Resend SMS',
+        verifiedLabel: 'Verified',
+        changeLabel: 'Change',
+        strengthTip: 'Medium or Strong required',
+        strengthWeak: 'Weak',
+        strengthMedium: 'Medium',
+        strengthStrong: 'Strong',
+        refValidMsg: 'Valid referral code',
+        resetPassBtn: 'Reset Password',
+        fpSuccessTitle: 'Password Updated',
+        fpSuccessSub: 'Your password has been reset successfully. You can now sign in with your new password.',
+        securityFoot: '256-bit Encrypted · SafeVault BD',
+        errPhoneInvalid: 'Enter a valid 10-digit mobile number.',
+        errNameRequired: 'Please enter your full name.',
+        errOtpRequired: 'Please verify your mobile number first.',
+        errOtpWrong: 'Wrong code. Please try again.',
+        errPassWeak: 'Password is too weak. Use Medium or Strong.',
+        errPassShort: 'Password must be at least 6 characters.',
+        errPassMatch: 'Passwords do not match.',
+        errRefRequired: 'A valid referral code is required.',
+        errRefInvalid: 'Invalid referral code.',
+        toastOtpSent: 'SMS OTP sent (Demo: 123456)',
+        toastVerified: 'Mobile number verified.',
+        toastLoginOk: 'Signed in successfully.',
+        toastRegOk: 'Account created successfully.',
+        toastCodeOk: 'Code verified. Set a new password.',
+        toastResetOk: 'Password reset complete.'
+      },
+      bn: {
+        docTitleLogin: 'SafeVault BD — লগইন',
+        docTitleRegister: 'SafeVault BD — নিবন্ধন',
+        docTitleForgot: 'SafeVault BD — পাসওয়ার্ড পুনরুদ্ধার',
+        loginTitle: 'লগইন করুন',
+        loginSub: 'আপনার মোবাইল নম্বর দিয়ে SafeVault BD অ্যাকাউন্টে প্রবেশ করুন।',
+        regTitle: 'নতুন অ্যাকাউন্ট',
+        regSub: 'মোবাইল নম্বর যাচাই করুন এবং একটি সঠিক রেফার কোড দিন।',
+        forgotTitle: 'পাসওয়ার্ড পুনরুদ্ধার',
+        forgotSub: 'নতুন পাসওয়ার্ড সেট করতে নিবন্ধিত মোবাইল নম্বর যাচাই করুন।',
+        forgotSubStep3: 'আপনার অ্যাকাউন্টের জন্য নতুন শক্তিশালী পাসওয়ার্ড দিন।',
+        mobileLabel: 'মোবাইল নম্বর',
+        regMobileLabel: 'নিবন্ধিত মোবাইল নম্বর',
+        passwordLabel: 'পাসওয়ার্ড',
+        passwordPh: 'আপনার পাসওয়ার্ড দিন',
+        newPasswordLabel: 'নতুন পাসওয়ার্ড',
+        newPasswordPh: 'পাসওয়ার্ড তৈরি করুন',
+        confirmPasswordLabel: 'পাসওয়ার্ড নিশ্চিত করুন',
+        confirmNewPassLabel: 'নতুন পাসওয়ার্ড নিশ্চিত করুন',
+        confirmPasswordPh: 'পুনরায় পাসওয়ার্ড দিন',
+        fullNameLabel: 'পূর্ণ নাম',
+        fullNamePh: 'যেমন: আয়েশা রহমান',
+        referralLabel: 'রেফার কোড',
+        referralPh: 'সঠিক রেফার কোড লিখুন',
+        requiredTag: 'আবশ্যক',
+        forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
+        signInBtn: 'লগইন করুন',
+        createAccountBtn: 'অ্যাকাউন্ট তৈরি করুন',
+        createAccountLink: 'অ্যাকাউন্ট খুলুন',
+        signInLink: 'লগইন করুন',
+        noAccount: 'নতুন ব্যবহারকারী?',
+        haveAccount: 'আগে থেকেই অ্যাকাউন্ট আছে?',
+        backToLogin: 'লগইনে ফিরে যান',
+        backToLoginBtn: 'লগইনে ফিরে যান',
+        sendOtpBtn: 'ওটিপি পাঠান',
+        otpSentBtn: 'পাঠানো হয়েছে',
+        otpTitle: '৬ সংখ্যার এসএমএস কোড দিন',
+        demoLabel: 'ডেমো',
+        verifyBtn: 'যাচাই করুন',
+        verifyCodeBtn: 'কোড যাচাই করুন',
+        resendIn: (t) => `${t} পর পুনরায় পাঠান`,
+        resendReady: 'পুনরায় এসএমএস পাঠান',
+        verifiedLabel: 'যাচাইকৃত',
+        changeLabel: 'পরিবর্তন',
+        strengthTip: 'মাঝারি বা শক্তিশালী হতে হবে',
+        strengthWeak: 'দুর্বল',
+        strengthMedium: 'মাঝারি',
+        strengthStrong: 'শক্তিশালী',
+        refValidMsg: 'সঠিক রেফার কোড',
+        resetPassBtn: 'পাসওয়ার্ড রিসেট করুন',
+        fpSuccessTitle: 'পাসওয়ার্ড আপডেট হয়েছে',
+        fpSuccessSub: 'আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।',
+        securityFoot: '২৫৬-বিট এনক্রিপ্টেড · SafeVault BD',
+        errPhoneInvalid: 'সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।',
+        errNameRequired: 'আপনার পূর্ণ নাম লিখুন।',
+        errOtpRequired: 'প্রথমে ওটিপি দিয়ে মোবাইল নম্বর যাচাই করুন।',
+        errOtpWrong: 'ভুল কোড। আবার চেষ্টা করুন।',
+        errPassWeak: 'পাসওয়ার্ডটি খুবই দুর্বল। মাঝারি বা শক্তিশালী দিন।',
+        errPassShort: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+        errPassMatch: 'পাসওয়ার্ড দুটি মিলছে না।',
+        errRefRequired: 'সঠিক রেফার কোড দেওয়া আবশ্যক।',
+        errRefInvalid: 'ভুল রেফার কোড।',
+        toastOtpSent: 'এসএমএস ওটিপি পাঠানো হয়েছে (ডেমো: 123456)',
+        toastVerified: 'মোবাইল নম্বর যাচাই হয়েছে।',
+        toastLoginOk: 'সফলভাবে লগইন হয়েছে।',
+        toastRegOk: 'অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।',
+        toastCodeOk: 'কোড যাচাই হয়েছে। নতুন পাসওয়ার্ড দিন।',
+        toastResetOk: 'পাসওয়ার্ড রিসেট সম্পন্ন হয়েছে।'
+      }
+    };
+
+    const PHONE_REGEX = /^1[0-9]{9}$/;
+    const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    let currentLang = 'en';
+    let currentView = 'login';
+
+    function t(key) {
+      return I18N[currentLang][key] || key;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.body.setAttribute('data-lang', lang);
+
+      document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang-btn') === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof I18N[lang][key] === 'string') el.textContent = I18N[lang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (typeof I18N[lang][key] === 'string') el.setAttribute('placeholder', I18N[lang][key]);
+      });
+
+      updateDocTitle();
+      updateStrengthUI('regPassword', 'regStrength', 'regStrengthLabel');
+      updateStrengthUI('fpNewPass', 'fpStrength', 'fpStrengthLabel');
+      regTimer.refreshLabel();
+      fpTimer.refreshLabel();
+    }
+
+    function updateDocTitle() {
+      document.title =
+        currentView === 'login' ? t('docTitleLogin') :
+        currentView === 'register' ? t('docTitleRegister') :
+        t('docTitleForgot');
+    }
+
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang-btn')));
+    });
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      updateDocTitle();
+
+      if (view === 'forgot') {
+        document.getElementById('fpStep1').classList.add('active');
+        document.getElementById('fpStep3').classList.remove('active');
+        document.getElementById('fpSuccess').classList.remove('active');
+        document.getElementById('forgotSub').textContent = t('forgotSub');
+      }
+    }
+
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function setErr(errId, inputEl, msg) {
+      const el = document.getElementById(errId);
+      if (msg) {
+        el.textContent = msg;
+        el.classList.add('show');
+        if (inputEl) {
+          inputEl.classList.add('is-invalid');
+          inputEl.classList.remove('is-valid');
+        }
+      } else {
+        el.textContent = '';
+        el.classList.remove('show');
+        if (inputEl) inputEl.classList.remove('is-invalid');
+      }
+    }
+
+    // Password Eye Toggle
+    document.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.innerHTML = EYE_OPEN;
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.getAttribute('data-toggle'));
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+      });
+    });
+
+    // Strict +880 10-digit Phone Input (digits only, starts with 1)
+    function bindPhone(inputEl, errId) {
+      inputEl.addEventListener('input', () => {
+        const clean = inputEl.value.replace(/\D/g, '').slice(0, 10);
+        if (inputEl.value !== clean) inputEl.value = clean;
+        if (clean.length === 10 && PHONE_REGEX.test(clean)) {
+          setErr(errId, inputEl, '');
+        }
+      });
+    }
+
+    function checkPhone(inputEl, errId) {
+      if (!PHONE_REGEX.test(inputEl.value.trim())) {
+        setErr(errId, inputEl, t('errPhoneInvalid'));
+        return false;
+      }
+      setErr(errId, inputEl, '');
+      return true;
+    }
+
+    // 3-Level Password Strength Evaluator
+    function evaluatePassword(pw) {
+      if (!pw) return 'none';
+      const len = pw.length;
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasLower = /[a-z]/.test(pw);
+      const hasNum = /[0-9]/.test(pw);
+      const hasSym = /[^A-Za-z0-9]/.test(pw);
+      const types = [hasUpper, hasLower, hasNum, hasSym].filter(Boolean).length;
+
+      if (len >= 8 && types >= 3) return 'strong';
+      if (len >= 6 && types >= 2) return 'medium';
+      return 'weak';
+    }
+
+    function updateStrengthUI(inputId, wrapId, labelId) {
+      const val = document.getElementById(inputId).value;
+      const wrap = document.getElementById(wrapId);
+      const label = document.getElementById(labelId);
+      const level = evaluatePassword(val);
+      wrap.setAttribute('data-level', level);
+
+      if (level === 'none') label.textContent = '';
+      else if (level === 'weak') label.textContent = t('strengthWeak');
+      else if (level === 'medium') label.textContent = t('strengthMedium');
+      else label.textContent = t('strengthStrong');
+      return level;
+    }
+
+    document.getElementById('regPassword').addEventListener('input', () => {
+      const lvl = updateStrengthUI('regPassword', 'regStrength', 'regStrengthLabel');
+      if (lvl === 'medium' || lvl === 'strong') setErr('regPassErr', document.getElementById('regPassword'), '');
+    });
+
+    document.getElementById('fpNewPass').addEventListener('input', () => {
+      const lvl = updateStrengthUI('fpNewPass', 'fpStrength', 'fpStrengthLabel');
+      if (lvl === 'medium' || lvl === 'strong') setErr('fpNewPassErr', document.getElementById('fpNewPass'), '');
+    });
+
+    // 6-digit OTP Wiring
+    function wireOtp(gridId, errId) {
+      const grid = document.getElementById(gridId);
+      const cells = Array.from(grid.querySelectorAll('.otp-cell'));
+      cells.forEach((cell, i) => {
+        cell.addEventListener('input', e => {
+          const d = e.target.value.replace(/\D/g, '');
+          e.target.value = d ? d[0] : '';
+          cells.forEach(c => c.classList.remove('error'));
+          setErr(errId, null, '');
+          if (e.target.value && i < 5) cells[i + 1].focus();
+        });
+        cell.addEventListener('keydown', e => {
+          if (e.key === 'Backspace' && !cell.value && i > 0) cells[i - 1].focus();
+        });
+        cell.addEventListener('paste', e => {
+          e.preventDefault();
+          const txt = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (!txt) return;
+          txt.split('').forEach((ch, idx) => { if (cells[idx]) cells[idx].value = ch; });
+          cells[Math.min(txt.length, 5)].focus();
+        });
+      });
+
+      return {
+        code: () => cells.map(c => c.value).join(''),
+        clear: () => cells.forEach(c => { c.value = ''; c.classList.remove('error'); }),
+        focus: () => setTimeout(() => cells[0].focus(), 100),
+        error: (msg) => {
+          setErr(errId, null, msg);
+          cells.forEach(c => c.classList.add('error'));
+          grid.classList.remove('shake');
+          void grid.offsetWidth;
+          grid.classList.add('shake');
+        }
+      };
+    }
+
+    // 300s (05:00) Timer
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function createTimer(btn) {
+      let id = null;
+      let sec = 0;
+      const paint = () => {
+        if (sec > 0) {
+          btn.disabled = true;
+          btn.classList.remove('ready');
+          btn.textContent = I18N[currentLang].resendIn(formatMMSS(sec));
+        } else {
+          btn.disabled = false;
+          btn.classList.add('ready');
+          btn.textContent = t('resendReady');
+        }
+      };
+      return {
+        start() {
+          clearInterval(id);
+          sec = AUTH_CONFIG.resendSeconds;
+          paint();
+          id = setInterval(() => {
+            sec--;
+            if (sec <= 0) { clearInterval(id); sec = 0; }
+            paint();
+          }, 1000);
+        },
+        stop() { clearInterval(id); sec = 0; },
+        refreshLabel() { if (btn.textContent) paint(); }
+      };
+    }
+
+    const loginPhone = document.getElementById('loginPhone');
+    const regPhone = document.getElementById('regPhone');
+    const fpPhone = document.getElementById('fpPhone');
+    bindPhone(loginPhone, 'loginPhoneErr');
+    bindPhone(regPhone, 'regPhoneErr');
+    bindPhone(fpPhone, 'fpPhoneErr');
+
+    // ==================== LOGIN ====================
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pass = document.getElementById('loginPassword');
+      let ok = checkPhone(loginPhone, 'loginPhoneErr');
+      if (!pass.value || pass.value.length < 6) {
+        setErr('loginPassErr', pass, t('errPassShort'));
+        ok = false;
+      } else {
+        setErr('loginPassErr', pass, '');
+      }
+      if (ok) {
+        showToast(t('toastLoginOk'));
+        setTimeout(() => { window.location.href = 'home.html'; }, 450);
+      }
+    });
+
+    // ==================== REGISTRATION ====================
+    let regVerified = false;
+    const regSendBtn = document.getElementById('regSendOtpBtn');
+    const regDrawer = document.getElementById('regOtpDrawer');
+    const regResendBtn = document.getElementById('regResendBtn');
+    const regVerifiedWrap = document.getElementById('regVerifiedWrap');
+    const regOtp = wireOtp('regOtpGrid', 'regOtpErr');
+    const regTimer = createTimer(regResendBtn);
+
+    function sendRegOtp() {
+      if (!checkPhone(regPhone, 'regPhoneErr')) { regPhone.focus(); return; }
+      regOtp.clear();
+      setErr('regOtpErr', null, '');
+      regDrawer.classList.add('open');
+      regSendBtn.disabled = true;
+      regSendBtn.textContent = t('otpSentBtn');
+      regTimer.start();
+      regOtp.focus();
+      showToast(t('toastOtpSent'));
+    }
+
+    regSendBtn.addEventListener('click', sendRegOtp);
+    regResendBtn.addEventListener('click', () => { if (!regResendBtn.disabled) sendRegOtp(); });
+
+    document.getElementById('regVerifyBtn').addEventListener('click', () => {
+      if (regOtp.code() !== AUTH_CONFIG.demoOtp) {
+        regOtp.error(t('errOtpWrong'));
+        return;
+      }
+      regVerified = true;
+      regTimer.stop();
+      regDrawer.classList.remove('open');
+      regPhone.disabled = true;
+      regPhone.readOnly = true;
+      regSendBtn.style.display = 'none';
+      regVerifiedWrap.classList.add('show');
+      setErr('regPhoneErr', regPhone, '');
+      showToast(t('toastVerified'));
+    });
+
+    // Referral Code Validation (Mandatory)
+    const regReferral = document.getElementById('regReferral');
+    const regRefOk = document.getElementById('regRefOk');
+    const regRefCheck = document.getElementById('regRefCheck');
+
+    function checkReferral(required = false) {
+      const val = regReferral.value.trim().toUpperCase();
+      regReferral.value = val;
+      if (!val) {
+        regRefOk.classList.remove('show');
+        regRefCheck.classList.remove('show');
+        regReferral.classList.remove('is-valid');
+        setErr('regRefErr', regReferral, required ? t('errRefRequired') : '');
+        return false;
+      }
+      if (AUTH_CONFIG.validReferralCodes.includes(val)) {
+        setErr('regRefErr', regReferral, '');
+        regReferral.classList.add('is-valid');
+        regRefOk.classList.add('show');
+        regRefCheck.classList.add('show');
+        return true;
+      }
+      regRefOk.classList.remove('show');
+      regRefCheck.classList.remove('show');
+      setErr('regRefErr', regReferral, t('errRefInvalid'));
+      return false;
+    }
+
+    regReferral.addEventListener('input', () => checkReferral(false));
+
+    document.getElementById('regForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('regName');
+      const pass = document.getElementById('regPassword');
+      const confirm = document.getElementById('regConfirm');
+      let ok = true;
+
+      if (name.value.trim().length < 2) {
+        setErr('regNameErr', name, t('errNameRequired')); ok = false;
+      } else setErr('regNameErr', name, '');
+
+      if (!regVerified) {
+        setErr('regPhoneErr', regPhone, t('errOtpRequired')); ok = false;
+      } else setErr('regPhoneErr', regPhone, '');
+
+      const lvl = evaluatePassword(pass.value);
+      if (lvl === 'none' || lvl === 'weak') {
+        setErr('regPassErr', pass, t('errPassWeak')); ok = false;
+      } else setErr('regPassErr', pass, '');
+
+      if (!confirm.value || confirm.value !== pass.value) {
+        setErr('regConfirmErr', confirm, t('errPassMatch')); ok = false;
+      } else setErr('regConfirmErr', confirm, '');
+
+      if (!checkReferral(true)) ok = false;
+
+      if (ok) {
+        showToast(t('toastRegOk'));
+        setTimeout(() => switchView('login'), 900);
+      }
+    });
+
+    // ==================== FORGOT PASSWORD ====================
+    const fpSendBtn = document.getElementById('fpSendOtpBtn');
+    const fpDrawer = document.getElementById('fpOtpDrawer');
+    const fpResendBtn = document.getElementById('fpResendBtn');
+    const fpVerifiedWrap = document.getElementById('fpVerifiedWrap');
+    const fpOtp = wireOtp('fpOtpGrid', 'fpOtpErr');
+    const fpTimer = createTimer(fpResendBtn);
+    let fpVerified = false;
+
+    function sendFpOtp() {
+      if (fpVerified) return;
+      if (!checkPhone(fpPhone, 'fpPhoneErr')) { fpPhone.focus(); return; }
+      fpOtp.clear();
+      setErr('fpOtpErr', null, '');
+      fpDrawer.classList.add('open');
+      fpSendBtn.disabled = true;
+      fpSendBtn.textContent = t('otpSentBtn');
+      fpTimer.start();
+      fpOtp.focus();
+      showToast(t('toastOtpSent'));
+    }
+
+    fpSendBtn.addEventListener('click', sendFpOtp);
+    fpResendBtn.addEventListener('click', () => { if (!fpResendBtn.disabled) sendFpOtp(); });
+
+    document.getElementById('fpVerifyBtn').addEventListener('click', () => {
+      if (fpOtp.code() !== AUTH_CONFIG.demoOtp) {
+        fpOtp.error(t('errOtpWrong'));
+        return;
+      }
+      fpVerified = true;
+      fpTimer.stop();
+      fpDrawer.classList.remove('open');
+      fpPhone.disabled = true;
+      fpPhone.readOnly = true;
+      fpSendBtn.style.display = 'none';
+      fpVerifiedWrap.classList.add('show');
+      document.getElementById('fpStep1').classList.remove('active');
+      document.getElementById('fpStep3').classList.add('active');
+      document.getElementById('forgotSub').textContent = t('forgotSubStep3');
+      showToast(t('toastCodeOk'));
+    });
+
+    document.getElementById('fpStep3').addEventListener('submit', e => {
+      e.preventDefault();
+      const newPass = document.getElementById('fpNewPass');
+      const confirmPass = document.getElementById('fpConfirmPass');
+      let ok = true;
+
+      const lvl = evaluatePassword(newPass.value);
+      if (lvl === 'none' || lvl === 'weak') {
+        setErr('fpNewPassErr', newPass, t('errPassWeak')); ok = false;
+      } else setErr('fpNewPassErr', newPass, '');
+
+      if (!confirmPass.value || confirmPass.value !== newPass.value) {
+        setErr('fpConfirmPassErr', confirmPass, t('errPassMatch')); ok = false;
+      } else setErr('fpConfirmPassErr', confirmPass, '');
+
+      if (ok) {
+        document.getElementById('fpStep3').classList.remove('active');
+        document.getElementById('fpSuccess').classList.add('active');
+        document.getElementById('forgotSub').textContent = '';
+        showToast(t('toastResetOk'));
+      }
+    });
+  </script>
+</body>
+</html>

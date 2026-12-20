@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>My Team Members — SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --green: #0F766E;
+      --green-bg: #F0FDFA;
+      --green-border: #CCFBF1;
+      --accent: #1B365D;
+      --accent-tint: #E9EEF5;
+      --ok: #1E6B52;
+      --ok-tint: #E5F1EC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar — exact match to wallet-page.html.html */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      background: #F1F5F9;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-link {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Balance card */
+    .hero {
+      margin: 12px 14px 0;
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 18px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-eyebrow { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .72); }
+    .hero-balance {
+      margin-top: 5px;
+      font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-balance .dec { font-size: 19px; font-weight: 600; color: rgba(255, 255, 255, .65); letter-spacing: 0; }
+    .hero-sub { margin-top: 5px; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .7); }
+
+    .metrics-strip {
+      margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, .16);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .m-cell + .m-cell { padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .16); }
+    .m-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .m-lbl { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, .7); }
+
+    /* Level tabs */
+    .tabs {
+      margin: 12px 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
+    .tab {
+      appearance: none; border: 0; background: transparent;
+      font-family: inherit; color: var(--muted);
+      padding: 10px 4px; border-radius: 10px; cursor: pointer;
+      text-align: center;
+      transition: background .2s, color .2s;
+    }
+    .tab-name { font-size: 12.5px; font-weight: 700; }
+    .tab.active { background: var(--navy); color: #fff; }
+
+    /* List header */
+    .table-meta {
+      margin: 16px 14px 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .meta-title { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; padding-left: 2px; }
+    .meta-comm {
+      flex: none; display: inline-flex; align-items: baseline; gap: 6px;
+      background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 10px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--green);
+      line-height: 1.2; white-space: nowrap;
+    }
+    .meta-comm strong { display: inline; font-size: 14px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+
+    /* Members */
+    .list { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .member {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      animation: fade .3s ease both;
+    }
+    @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .member-head { display: flex; align-items: center; gap: 11px; }
+    .avatar {
+      flex: none; width: 44px; height: 44px; border-radius: 50%;
+      overflow: hidden; background: var(--accent-tint);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border);
+    }
+    .avatar svg { display: block; width: 100%; height: 100%; }
+    .avatar.off { background: #EEF0F3; }
+    .avatar.off svg { filter: grayscale(1); opacity: .55; }
+    .who { flex: 1; min-width: 0; }
+    .member-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-id { margin-top: 2px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .member-state {
+      flex: none; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      background: var(--bg); padding: 4px 9px; border-radius: 999px;
+    }
+    .member-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+    .member-state.is-active { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); }
+    .member-state.is-active::before { background: var(--green); }
+
+    .member-nums {
+      margin-top: 11px; padding-top: 11px;
+      border-top: 1px solid var(--border-soft);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      font-variant-numeric: tabular-nums;
+    }
+    .member-nums > div + div { padding-left: 11px; border-left: 1px solid var(--border-soft); }
+    .num-k { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .num-v { margin-top: 2px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .num-v.earned { color: var(--green); }
+
+    /* Bottom Navigation (62px) — exact match to wallet-page.html.html */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+
+    @media (prefers-reduced-motion: reduce) { .member { animation: none; } .tab { transition: none; } }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="back-btn" href="profile.html" aria-label="Back to Profile">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1>My Team Members</h1>
+      </div>
+      <a class="top-link" href="invite-link.html">Invite</a>
+    </header>
+
+    <section class="hero">
+      <div class="hero-eyebrow">Total Team Balance</div>
+      <div class="hero-balance" id="teamTotalBalance">23,000<span class="dec">.00</span></div>
+      <div class="hero-sub">Combined wallet balance across all downline accounts</div>
+
+      <div class="metrics-strip">
+        <div class="m-cell"><div class="m-val" id="mTotal">11</div><div class="m-lbl">Members</div></div>
+        <div class="m-cell"><div class="m-val">4</div><div class="m-lbl">This Week</div></div>
+        <div class="m-cell"><div class="m-val">2</div><div class="m-lbl">Today</div></div>
+        <div class="m-cell"><div class="m-val" id="mActive">8</div><div class="m-lbl">Active</div></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Referral levels">
+      <button class="tab active" type="button" data-level="1">
+        <div class="tab-name">Level 1</div>
+      </button>
+      <button class="tab" type="button" data-level="2">
+        <div class="tab-name">Level 2</div>
+      </button>
+      <button class="tab" type="button" data-level="3">
+        <div class="tab-name">Level 3</div>
+      </button>
+    </nav>
+
+    <div class="table-meta">
+      <span class="meta-title" id="metaTitle">Level 1 Accounts</span>
+      <span class="meta-comm" id="metaCommission">Commission<strong>0.00</strong></span>
+    </div>
+
+    <section class="list" id="memberList"></section>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item" href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item active" href="profile.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+  </div>
+
+  <script>
+    const tree = {
+      1: {
+        rate: 0.06,
+        label: 'Level 1 Accounts',
+        members: [
+          { name: 'Tanvir Ahmed', accountId: 'SV-80412', active: true, balance: 5400, deposit: 5000 },
+          { name: 'Nusrat Jahan', accountId: 'SV-80519', active: true, balance: 3180, deposit: 3000 },
+          { name: 'Mahmudul Hasan', accountId: 'SV-80604', active: true, balance: 1590, deposit: 1500 },
+          { name: 'Sadia Afrin', accountId: 'SV-80731', active: true, balance: 1060, deposit: 1000 },
+          { name: 'Rashed Karim', accountId: 'SV-80895', active: false, balance: 0, deposit: 0 }
+        ]
+      },
+      2: {
+        rate: 0.02,
+        label: 'Level 2 Accounts',
+        members: [
+          { name: 'Farhana Yasmin', accountId: 'SV-81022', active: true, balance: 4080, deposit: 4000 },
+          { name: 'Imran Hossain', accountId: 'SV-81140', active: true, balance: 2550, deposit: 2500 },
+          { name: 'Mehedi Hasan', accountId: 'SV-81268', active: true, balance: 1020, deposit: 1000 },
+          { name: 'Lamia Akter', accountId: 'SV-81307', active: false, balance: 500, deposit: 500 }
+        ]
+      },
+      3: {
+        rate: 0.01,
+        label: 'Level 3 Accounts',
+        members: [
+          { name: 'Tariqul Islam', accountId: 'SV-81511', active: true, balance: 2020, deposit: 2000 },
+          { name: 'Sumaiya Rahman', accountId: 'SV-81643', active: false, balance: 0, deposit: 0 }
+        ]
+      }
+    };
+
+    const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const SKINS = ['#F1C9A5', '#E0A97E', '#C68B5E', '#9A6240'];
+    const HAIRS = ['#1B1B22', '#3A2A20', '#5A3B26'];
+    const SHIRTS = ['#1B365D', '#1E6B52', '#5A6472'];
+
+    function makeAvatar(seed) {
+      let h = 2166136261;
+      for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+      const skin = SKINS[h % 4];
+      const style = (h >>> 3) % 4;
+      const hair = HAIRS[(h >>> 6) % 3];
+      const shirt = SHIRTS[(h >>> 9) % 3];
+
+      const back = style === 1
+        ? `<path d="M14 37c-2.2-6-1.8-14 .8-19.2C16.8 13.6 20 11 24 11s7.2 2.6 9.2 6.8c2.6 5.2 3 13.2.8 19.2z" fill="${hair}"/>`
+        : '';
+      const bun = style === 2 ? `<circle cx="24" cy="8.5" r="4.5" fill="${hair}"/>` : '';
+      const curls = style === 3
+        ? `<g fill="${hair}"><circle cx="16.5" cy="15.5" r="4.2"/><circle cx="21.5" cy="12" r="4.6"/><circle cx="27.5" cy="12" r="4.6"/><circle cx="32" cy="15.5" r="4.2"/></g>`
+        : '';
+      const top = style === 1
+        ? `<path d="M15.5 20c1-6.5 4.2-9 8.5-9s7.5 2.5 8.5 9c-3-2.8-5.2-3.5-8.5-3.5S18.5 17.2 15.5 20z" fill="${hair}"/>`
+        : `<path d="M15.6 20.5c-.8-8 3.6-12.5 8.4-12.5s9.2 4.5 8.4 12.5c-1.4-4.2-4.4-6.2-8.4-6.2s-7 2-8.4 6.2z" fill="${hair}"/>`;
+
+      return `<svg viewBox="0 0 48 48" aria-hidden="true">
+        ${back}
+        <path d="M5 48c1-9.5 8.5-13.5 19-13.5S42 38.5 43 48z" fill="${shirt}"/>
+        <rect x="20.5" y="28" width="7" height="9" rx="3.2" fill="${skin}"/>
+        <ellipse cx="24" cy="21.5" rx="8" ry="9" fill="${skin}"/>
+        ${bun}${curls}${top}
+        <circle cx="20.5" cy="22" r="1.1" fill="#14181F"/>
+        <circle cx="27.5" cy="22" r="1.1" fill="#14181F"/>
+        <path d="M21.2 26.6q2.8 2.2 5.6 0" fill="none" stroke="#14181F" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+      </svg>`;
+    }
+
+    function initSummary() {
+      const all = Object.values(tree).flatMap(g => g.members);
+      const totalBalance = all.reduce((s, m) => s + m.balance, 0);
+      const activeTotal = all.filter(m => m.active).length;
+
+      const [whole, dec] = fmt(totalBalance).split('.');
+      document.getElementById('teamTotalBalance').innerHTML = `${whole}<span class="dec">.${dec}</span>`;
+      document.getElementById('mTotal').textContent = all.length;
+      document.getElementById('mActive').textContent = activeTotal;
+    }
+
+    function renderLevel(lvl) {
+      const group = tree[lvl];
+      const container = document.getElementById('memberList');
+      let earnedSum = 0;
+
+      container.innerHTML = group.members.map((m, i) => {
+        const earned = m.deposit * group.rate;
+        earnedSum += earned;
+        return `
+          <article class="member" style="animation-delay:${i * 40}ms">
+            <div class="member-head">
+              <div class="avatar ${m.active ? '' : 'off'}" aria-hidden="true">${makeAvatar(m.accountId)}</div>
+              <div class="who">
+                <div class="member-name">${esc(m.name)}</div>
+                <div class="member-id">ID: ${esc(m.accountId)}</div>
+              </div>
+              <div class="member-state ${m.active ? 'is-active' : ''}">${m.active ? 'Active' : 'Inactive'}</div>
+            </div>
+            <div class="member-nums">
+              <div>
+                <div class="num-k">Balance</div>
+                <div class="num-v">${fmt(m.balance)}</div>
+              </div>
+              <div>
+                <div class="num-k">Total Deposit</div>
+                <div class="num-v">${fmt(m.deposit)}</div>
+              </div>
+              <div>
+                <div class="num-k">Earned</div>
+                <div class="num-v earned">${fmt(earned)}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('metaTitle').textContent = `${group.label} (${group.members.length})`;
+      document.getElementById('metaCommission').innerHTML = `Commission<strong>${fmt(earnedSum)}</strong>`;
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLevel(Number(btn.dataset.level));
+      });
+    });
+
+    initSummary();
+    renderLevel(1);
+  </script>
+</body>
+</html>

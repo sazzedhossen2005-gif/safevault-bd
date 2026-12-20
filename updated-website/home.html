@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home · SafeVault BD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0B2545; --navy-mid:#133A63; --navy-accent:#1D4E89;
+  --bg:#F5F6F8; --surface:#FFFFFF; --border:#E5E7EB; --border-light:#F1F5F9;
+  --text:#111827; --muted:#6B7280; --subtle:#9CA3AF;
+  --danger:#B91C1C; --danger-bg:#FEF2F2; --danger-border:#FECACA; --icon-bg:#F1F5F9;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#E5E7EB;color:var(--text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.shell{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:84px;position:relative}
+
+.top-bar{
+  position:sticky;top:0;z-index:40;
+  height:calc(50px + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 12px 0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:#FFFFFF;border-bottom:1px solid #E5E7EB;
+}
+.brand{font-size:15px;font-weight:800;letter-spacing:-.015em;color:var(--navy-deep);text-decoration:none}
+.bell{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--navy-deep);text-decoration:none;transition:background .12s ease}
+.bell:active{background:var(--icon-bg)}
+.bell svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.content{padding:14px 16px 0}
+
+/* Balance */
+.balance{
+  background:linear-gradient(155deg,#091E38 0%,#0B2545 52%,#164270 100%);
+  border-radius:14px;padding:18px 16px 16px;color:#fff;margin-bottom:10px;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 10px 24px -12px rgba(11,37,69,.42),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.b-label{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+.b-total{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-top:6px}
+.split{display:flex;height:4px;gap:3px;margin-top:16px}
+.split i{display:block;height:100%;border-radius:999px}
+.split .w{background:#FFFFFF}
+.split .f{background:rgba(255,255,255,.28)}
+.split-cap{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.68)}
+.split-cap b{color:#fff;font-weight:700;margin-left:5px}
+
+.b-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.b-btn{
+  height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;letter-spacing:-.01em;text-decoration:none;
+  transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease;
+}
+.b-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.b-btn:active{transform:scale(.98)}
+.b-btn.fill{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F5F9 100%);
+  color:var(--navy-deep);
+  box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 1px 0 #FFFFFF;
+}
+.b-btn.line{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.26);
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* Income */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 15px;margin-bottom:10px}
+.label{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.inc-total{font-size:25px;font-weight:800;color:var(--navy-deep);letter-spacing:-.02em;margin-top:4px;line-height:1.12}
+.inc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.inc-cols div{border-top:2.5px solid var(--c);padding-top:8px}
+.inc-cols span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.25}
+.inc-cols b{display:block;font-size:13.5px;font-weight:700;margin-top:3px;color:var(--text)}
+
+/* Tiles (profile.html icon-box style) */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.tile{
+  display:flex;align-items:center;gap:11px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:11px 12px;
+  text-decoration:none;color:var(--text);
+  box-shadow:0 1px 2px rgba(15,23,42,.03);
+  transition:border-color .15s ease,background-color .12s ease,transform .12s ease;
+}
+.tile b{font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.t-ic{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--icon-bg);color:var(--navy-deep);
+  border:1px solid rgba(11,37,69,.06);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.t-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile:active{background:#F8FAFC;border-color:#CBD5E1;transform:scale(.985)}
+
+/* Income chart */
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end}
+.chart-head .big{font-size:21px;font-weight:800;color:var(--navy-deep);letter-spacing:-.02em;margin-top:3px;line-height:1.12}
+.chart-head .when{font-size:11.5px;font-weight:600;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:9px;height:114px;margin-top:16px;padding-bottom:1px;border-bottom:1px solid var(--border)}
+.bar-col{flex:1;height:100%;display:flex;align-items:flex-end;border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit}
+.bar-col i{display:block;width:100%;border-radius:5px 5px 0 0;background:rgba(29,78,137,.2);transition:background .2s,height .35s ease}
+.bar-col.on i{background:var(--navy-deep)}
+.months{display:flex;gap:9px;margin-top:7px}
+.months span{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:var(--subtle)}
+.months span.on{color:var(--navy-deep);font-weight:700}
+
+a:focus-visible,button:focus-visible{outline:2px solid var(--navy-accent);outline-offset:2px}
+
+/* Bottom Navigation (matched to profile.html) */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:62px;
+  background:var(--surface);border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);z-index:50;
+}
+.nav-item{
+  border:none;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-size:11px;font-weight:500;color:var(--muted);
+  cursor:pointer;position:relative;text-decoration:none;
+}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--navy-deep);font-weight:700}
+.nav-item.active::before{
+  content:"";position:absolute;top:0;width:32px;height:2.5px;
+  border-radius:0 0 2px 2px;background:var(--navy-deep);
+}
+
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 15px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(11, 37, 69, 0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="top-bar">
+    <a class="brand" href="home.html">SafeVault BD</a>
+    <a class="bell" href="events-circulars.html" aria-label="Events and Circulars">
+      <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+    </a>
+  </header>
+
+  <main class="content">
+
+    <section class="balance" aria-label="Total balance">
+      <div class="b-label">Total balance</div>
+      <div class="b-total" id="bTotal">0</div>
+      <div class="split" aria-hidden="true"><i class="w" id="splitW"></i><i class="f" id="splitF"></i></div>
+      <div class="split-cap"><span>Wallet<b id="bWallet">0</b></span><span>Fixed Deposit<b id="bFd">0</b></span></div>
+      <div class="b-actions">
+        <a class="b-btn fill" href="wallet.html#deposit">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg>
+          <span>Deposit</span>
+        </a>
+        <a class="b-btn line" href="withdrawal.html">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          <span>Withdraw</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Income this month">
+      <div class="label">Income this month</div>
+      <div class="inc-total" id="incTotal">0</div>
+      <div class="inc-cols">
+        <div style="--c:#0B2545"><span>FD profit</span><b id="iProfit">0</b></div>
+        <div style="--c:#1D4E89"><span>Monthly salary</span><b id="iSalary">0</b></div>
+        <div style="--c:#9CA3AF"><span>Cash rewards</span><b id="iReward">0</b></div>
+      </div>
+    </section>
+
+    <nav class="tiles" aria-label="Explore">
+      <a class="tile" href="monthly-salary.html">
+        <span class="t-ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+        <b>Monthly Salary</b>
+      </a>
+      <a class="tile" href="#company" id="companyTile">
+        <span class="t-ic"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 10h5a1 1 0 0 1 1 1v10"/><path d="M8 8h2M8 12h2M8 16h2M3 21h18"/></svg></span>
+        <b>Company</b>
+      </a>
+      <a class="tile" href="invite-link.html">
+        <span class="t-ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <b>Invite Link</b>
+      </a>
+      <a class="tile" href="support-chat.html">
+        <span class="t-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 9.17l4.24-4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M9.17 14.83l-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <b>Support Chat</b>
+      </a>
+    </nav>
+
+    <section class="card" aria-label="Income summary chart">
+      <div class="chart-head">
+        <div>
+          <div class="label">Income summary</div>
+          <div class="big" id="cVal">0</div>
+        </div>
+        <span class="when" id="cWhen"></span>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="months" id="months"></div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item active" href="home.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item" href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  var CUR = '';
+  var wallet = 4200, fd = 25000;
+  var income = { profit: 1200, salary: 500, reward: 500 };
+
+  function fmt(v){ return CUR + Number(v).toLocaleString('en-US'); }
+  function $(id){ return document.getElementById(id); }
+
+  var total = wallet + fd;
+  $('bTotal').textContent = fmt(total);
+  $('bWallet').textContent = fmt(wallet);
+  $('bFd').textContent = fmt(fd);
+  var wp = total ? wallet / total * 100 : 50;
+  $('splitW').style.width = 'calc(' + wp + '% - 1.5px)';
+  $('splitF').style.width = 'calc(' + (100 - wp) + '% - 1.5px)';
+
+  $('incTotal').textContent = fmt(income.profit + income.salary + income.reward);
+  $('iProfit').textContent = fmt(income.profit);
+  $('iSalary').textContent = fmt(income.salary);
+  $('iReward').textContent = fmt(income.reward);
+
+  var history = [800, 1100, 900, 1500, 1800, 2200];
+  var now = new Date();
+  var labels = history.map(function(_, i){
+    var d = new Date(now.getFullYear(), now.getMonth() - (history.length - 1 - i), 1);
+    return { short: d.toLocaleString('en-US', { month: 'short' }), full: d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) };
+  });
+  var max = Math.max.apply(null, history) || 1;
+  var barsEl = $('bars'), monthsEl = $('months');
+
+  barsEl.innerHTML = history.map(function(v, i){
+    return '<button type="button" class="bar-col" data-i="' + i + '" aria-label="' + labels[i].full + ' ' + fmt(v) + '"><i style="height:' + Math.max(4, v / max * 100) + '%"></i></button>';
+  }).join('');
+  monthsEl.innerHTML = labels.map(function(l){ return '<span>' + l.short + '</span>'; }).join('');
+
+  function select(i){
+    barsEl.querySelectorAll('.bar-col').forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    monthsEl.querySelectorAll('span').forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    $('cVal').textContent = fmt(history[i]);
+    $('cWhen').textContent = labels[i].full;
+  }
+  barsEl.addEventListener('click', function(e){
+    var b = e.target.closest('.bar-col');
+    if (b) select(Number(b.getAttribute('data-i')));
+  });
+  select(history.length - 1);
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  var companyTile = document.getElementById('companyTile');
+  if (companyTile && toastEl) {
+    companyTile.addEventListener('click', function(e){
+      e.preventDefault();
+      toastEl.textContent = 'Company page is not available in this build';
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+    });
+  }
+})();
+</script>
+</body>
+</html>

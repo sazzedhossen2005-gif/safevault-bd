@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Withdraw Funds — SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --navy-soft: #1B4B7E;
+      --emerald: #0F766E;
+      --emerald-bg: #F0FDFA;
+      --emerald-border: #CCFBF1;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --ink: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --bkash: #E2136E;
+      --nagad: #F36E21;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 0 36px rgba(11, 37, 69, 0.08);
+    }
+
+    /* ==================== 50px Sticky Top Bar ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background 0.15s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .icon-btn:active {
+      background: #F1F5F9;
+      transform: scale(0.95);
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* ==================== Main Content ==================== */
+    .content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 1. Compact Navy Balance Pill */
+    .balance-card {
+      background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 24px rgba(11, 37, 69, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-card::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    .balance-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .balance-value {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .balance-value .cur {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      margin-left: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .shield-pill {
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .manage-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .manage-link:active {
+      background: #E5E7EB;
+    }
+
+    /* 2. Bound Payout Card Selector */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .payout-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .payout-card:active {
+      transform: scale(0.99);
+    }
+
+    .payout-card.selected {
+      border-color: var(--navy);
+      background: #F8FAFC;
+      box-shadow: 0 4px 14px rgba(11, 37, 69, 0.07);
+    }
+
+    .payout-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .monogram {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .monogram.bkash { background: var(--bkash); }
+    .monogram.nagad { background: var(--nagad); }
+    .monogram.bank { background: var(--navy); }
+
+    .payout-info {
+      min-width: 0;
+    }
+
+    .payout-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .payout-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .select-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.8px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.18s var(--ease);
+    }
+
+    .payout-card.selected .select-check {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .empty-bind {
+      background: var(--surface);
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 13px;
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-bind p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .empty-bind a {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: #F1F5F9;
+    }
+
+    /* 3. Refined Amount Input Card */
+    .amount-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-tag {
+      position: absolute;
+      left: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .amount-input {
+      width: 100%;
+      height: 52px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0 14px 0 64px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #F9FAFB;
+      outline: none;
+      transition: border-color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+    }
+
+    .amount-input::placeholder {
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+
+    .amount-input:focus {
+      background: #FFFFFF;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.08);
+    }
+
+    .amount-input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.08);
+    }
+
+    .inline-error {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-top: -4px;
+    }
+
+    .inline-error.show {
+      display: flex;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      height: 33px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.95);
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+
+    .summary-strip span:first-child {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .summary-strip span:last-child {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* 4. Primary Action Button */
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(11, 37, 69, 0.18);
+      transition: transform 0.15s var(--ease), opacity 0.15s var(--ease);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ==================== 62px Fixed Bottom Dock ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+
+    /* ==================== Modals ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 37, 69, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 52px rgba(11, 37, 69, 0.28);
+      animation: popIn 0.22s var(--ease);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Modal A: Native HTML/CSS Withdrawal Instructions Poster */
+    .poster-head {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      padding: 20px 18px 18px;
+      position: relative;
+    }
+
+    .poster-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .poster-close:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .poster-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 10px;
+    }
+
+    .poster-head h2 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .poster-head p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 3px;
+    }
+
+    .poster-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .poster-rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+    }
+
+    .rule-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rule-copy small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+    }
+
+    .rule-copy strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+
+    .poster-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #EEF2F6;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .countdown-pill.ready {
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      cursor: pointer;
+    }
+
+    /* Modal B: 6-Digit Google Authenticator PIN */
+    .modal-pad {
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-top h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .modal-top p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .modal-x {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .otp-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .otp-row.shake {
+      animation: shake 0.36s var(--ease);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .otp-box {
+      width: 100%;
+      height: 52px;
+      border: 1.8px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      background: #F9FAFB;
+      outline: none;
+      transition: all 0.15s var(--ease);
+    }
+
+    .otp-box:focus {
+      border-color: var(--navy);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.08);
+    }
+
+    .otp-box.error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .otp-err-msg {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .otp-err-msg.show {
+      display: block;
+    }
+
+    .demo-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .demo-hint strong {
+      color: var(--navy);
+      letter-spacing: 1.2px;
+    }
+
+    /* Modal C: Receipt Modal */
+    .receipt-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .check-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .receipt-hero h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .receipt-hero p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .receipt-list {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .receipt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .receipt-row .k {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .receipt-row .v {
+      color: var(--ink);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .status-pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 9px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s var(--ease);
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(11, 37, 69, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 50px Sticky Top Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="back-btn" href="wallet.html" aria-label="Back to Wallet">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1>Withdraw Funds</h1>
+      </div>
+      <a class="icon-btn" href="transaction-history.html?tab=withdraw" title="Withdrawal History" aria-label="Withdrawal History">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      </a>
+    </header>
+
+    <main class="content">
+      <!-- 1. Compact Navy Balance Pill -->
+      <section class="balance-card" aria-label="Available balance">
+        <div class="balance-meta">
+          <span class="balance-label">Available Balance</span>
+          <div class="balance-value"><span id="balanceAmount">34,840.00</span><span class="cur">BDT</span></div>
+        </div>
+        <div class="shield-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>2FA Protected</span>
+        </div>
+      </section>
+
+      <!-- 2. Bound Payout Card Selector -->
+      <section aria-label="Bound payout cards">
+        <div class="section-head">
+          <span class="section-title">Payout Account</span>
+          <a class="manage-link" href="security-settings.html">Manage</a>
+        </div>
+        <div class="cards-stack" id="cardsStack"></div>
+      </section>
+
+      <!-- 3. Refined Amount Input Card -->
+      <section aria-label="Withdrawal amount">
+        <div class="section-head">
+          <span class="section-title">Withdrawal Amount</span>
+          <span style="font-size:11.5px; color:var(--muted); font-weight:600;" id="minHint">Min 500 BDT</span>
+        </div>
+        <div class="amount-card">
+          <div class="input-box">
+            <span class="currency-tag">BDT</span>
+            <input
+              id="amountInput"
+              class="amount-input"
+              type="number"
+              inputmode="decimal"
+              placeholder="0.00"
+              min="0"
+              aria-label="Withdrawal amount in BDT"
+            />
+          </div>
+
+          <div class="inline-error" id="amountError" role="alert">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="amountErrorText">Enter a valid amount.</span>
+          </div>
+
+          <div class="presets-grid">
+            <button class="preset-btn" type="button" data-amount="500">500</button>
+            <button class="preset-btn" type="button" data-amount="1000">1,000</button>
+            <button class="preset-btn" type="button" data-amount="2000">2,000</button>
+            <button class="preset-btn" type="button" data-amount="5000">5,000</button>
+            <button class="preset-btn" type="button" data-amount="max">Max</button>
+          </div>
+
+          <div class="summary-strip">
+            <span>Processing Fee</span>
+            <span>0.00 BDT (Free)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Primary Confirm Action -->
+      <button class="btn-primary" type="button" id="confirmBtn">
+        <span>Confirm Withdrawal</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </main>
+
+    <!-- 62px Fixed Bottom Navigation Dock -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item active" href="wallet.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+    <!-- MODAL A: Native 3-Second Withdrawal Instructions Poster -->
+    <div class="overlay open" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+      <div class="modal-card">
+        <div class="poster-head">
+          <button class="poster-close" id="posterCloseBtn" type="button" disabled aria-label="Close instructions">&times;</button>
+          <div class="poster-brand">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>SafeVault BD</span>
+          </div>
+          <h2 id="posterTitle">Withdrawal Instructions</h2>
+          <p>Please review before submitting a payout request</p>
+        </div>
+
+        <div class="poster-body">
+          <div class="poster-rule">
+            <div class="rule-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div class="rule-copy">
+              <small>Minimum Withdrawal</small>
+              <strong id="posterMin">500.00 BDT</strong>
+            </div>
+          </div>
+
+          <div class="poster-rule">
+            <div class="rule-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="rule-copy">
+              <small>Schedule</small>
+              <strong id="posterSchedule">Daily (7 Days a Week)</strong>
+            </div>
+          </div>
+
+          <div class="poster-rule">
+            <div class="rule-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="rule-copy">
+              <small>Allowed Hours</small>
+              <strong id="posterHours">12:00 PM – 2:00 PM</strong>
+            </div>
+          </div>
+
+          <div class="poster-rule">
+            <div class="rule-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="rule-copy">
+              <small>Payout Method</small>
+              <strong>Select your bound bKash / Nagad card</strong>
+            </div>
+          </div>
+
+          <div class="poster-rule">
+            <div class="rule-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="rule-copy">
+              <small>Security Verification</small>
+              <strong>Verify with 6-digit Authenticator PIN</strong>
+            </div>
+          </div>
+
+          <div class="poster-footer">
+            <button type="button" class="countdown-pill" id="posterCountdownPill" disabled>Close available in 3s</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL B: 6-Digit Google Authenticator PIN -->
+    <div class="overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="modal-card modal-pad">
+        <div class="modal-top">
+          <div>
+            <h2 id="authTitle">Authenticator Verification</h2>
+            <p>Enter the 6-digit code from Google Authenticator to confirm this withdrawal.</p>
+          </div>
+          <button class="modal-x" type="button" id="closeAuthBtn" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="otp-row" id="otpRow">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        </div>
+
+        <div class="otp-err-msg" id="otpErrMsg">Wrong code. Please try again.</div>
+
+        <div class="demo-hint">Demo Authenticator PIN: <strong id="demoPinLabel">123456</strong></div>
+
+        <button class="btn-primary" type="button" id="verifyBtn">Verify &amp; Submit</button>
+      </div>
+    </div>
+
+    <!-- MODAL C: Withdrawal Application Submitted Receipt -->
+    <div class="overlay" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="modal-card modal-pad">
+        <div class="receipt-hero">
+          <div class="check-orb">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 id="receiptTitle">Withdrawal Application Submitted</h2>
+          <p>Your payout request has been securely logged.</p>
+        </div>
+
+        <div class="receipt-list">
+          <div class="receipt-row">
+            <span class="k">Reference ID</span>
+            <span class="v" id="recId">WD-000000</span>
+          </div>
+          <div class="receipt-row">
+            <span class="k">Receiving Wallet</span>
+            <span class="v" id="recWallet">—</span>
+          </div>
+          <div class="receipt-row">
+            <span class="k">Amount</span>
+            <span class="v" id="recAmount">0.00 BDT</span>
+          </div>
+          <div class="receipt-row">
+            <span class="k">Date &amp; Time</span>
+            <span class="v" id="recTime">—</span>
+          </div>
+          <div class="receipt-row">
+            <span class="k">Status</span>
+            <span class="status-pending">Pending Review</span>
+          </div>
+        </div>
+
+        <a class="btn-primary" href="transaction-history.html?tab=withdraw" style="text-decoration:none;">View Withdrawal History</a>
+        <button class="btn-secondary" type="button" id="receiptDoneBtn">Done</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /**
+     * ADMIN-CONFIGURABLE SETTINGS
+     * Connect this object to your admin panel / backend API in production.
+     */
+    const WITHDRAWAL_CONFIG = {
+      minAmount: 500,
+      scheduleDaysLabel: 'Daily (7 Days a Week)',
+      allowedHoursLabel: '12:00 PM – 2:00 PM',
+      posterLockSeconds: 3,
+      validAuthenticatorCode: '123456'
+    };
+
+    const WALLETS_STORAGE_KEY = 'sv_bound_wallets';
+    const DEFAULT_WALLETS = [
+      { id: 'bkash-1', name: 'Ayesha Rahman', method: 'bKash', number: '017••-•••678', fullNumber: '01712-345678' },
+      { id: 'nagad-1', name: 'Ayesha Rahman', method: 'Nagad', number: '018••-•••543', fullNumber: '01819-876543' }
+    ];
+
+    let state = {
+      balance: 34840.00,
+      wallets: [],
+      selectedIndex: 0
+    };
+
+    // Helpers
+    function formatMoney(num) {
+      return Number(num).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__svToastTimer);
+      window.__svToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function loadBoundWallets() {
+      try {
+        const raw = localStorage.getItem(WALLETS_STORAGE_KEY);
+        if (!raw) return DEFAULT_WALLETS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_WALLETS;
+      } catch (err) {
+        return DEFAULT_WALLETS;
+      }
+    }
+
+    function getProviderStyle(method) {
+      const m = String(method || '').toLowerCase();
+      if (m.includes('nagad')) return { cls: 'nagad', label: 'Nagad' };
+      if (m.includes('bkash')) return { cls: 'bkash', label: 'bKash' };
+      return { cls: 'bank', label: method || 'Card' };
+    }
+
+    // Apply Config Text
+    document.getElementById('minHint').textContent = `Min ${WITHDRAWAL_CONFIG.minAmount} BDT`;
+    document.getElementById('posterMin').textContent = `${formatMoney(WITHDRAWAL_CONFIG.minAmount)} BDT`;
+    document.getElementById('posterSchedule').textContent = WITHDRAWAL_CONFIG.scheduleDaysLabel;
+    document.getElementById('posterHours').textContent = WITHDRAWAL_CONFIG.allowedHoursLabel;
+    document.getElementById('demoPinLabel').textContent = WITHDRAWAL_CONFIG.validAuthenticatorCode;
+    document.getElementById('balanceAmount').textContent = formatMoney(state.balance);
+
+    // 1. Native 3-Second Poster Modal Countdown
+    (function initPoster() {
+      const modal = document.getElementById('posterModal');
+      const closeBtn = document.getElementById('posterCloseBtn');
+      const pill = document.getElementById('posterCountdownPill');
+      let remaining = WITHDRAWAL_CONFIG.posterLockSeconds;
+
+      const unlock = () => {
+        closeBtn.disabled = false;
+        pill.disabled = false;
+        pill.classList.add('ready');
+        pill.textContent = 'Continue to Withdraw';
+      };
+
+      const dismiss = () => {
+        if (!closeBtn.disabled) modal.classList.remove('open');
+      };
+
+      const timer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          unlock();
+        } else {
+          pill.textContent = `Close available in ${remaining}s`;
+        }
+      }, 1000);
+
+      closeBtn.addEventListener('click', dismiss);
+      pill.addEventListener('click', dismiss);
+    })();
+
+    // 2. Render Bound Payout Cards
+    function renderWallets() {
+      const container = document.getElementById('cardsStack');
+      if (!state.wallets.length) {
+        container.innerHTML = `
+          <div class="empty-bind">
+            <p>No payout account bound yet.</p>
+            <a href="security-settings.html">Bind a card in Security Settings</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.wallets.map((w, idx) => {
+        const provider = getProviderStyle(w.method);
+        const selected = idx === state.selectedIndex ? 'selected' : '';
+        const masked = w.number || w.fullNumber || '';
+        return `
+          <button type="button" class="payout-card ${selected}" data-idx="${idx}" aria-pressed="${idx === state.selectedIndex}">
+            <div class="payout-left">
+              <div class="monogram ${provider.cls}">${provider.label}</div>
+              <div class="payout-info">
+                <div class="payout-name">${w.name || 'Account Holder'}</div>
+                <div class="payout-meta">${provider.label} · ${masked}</div>
+              </div>
+            </div>
+            <div class="select-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.payout-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedIndex = Number(btn.dataset.idx);
+          renderWallets();
+        });
+      });
+    }
+
+    // 3. Amount Validation & Presets
+    const amountInput = document.getElementById('amountInput');
+    const amountError = document.getElementById('amountError');
+    const amountErrorText = document.getElementById('amountErrorText');
+
+    function validateAmount(forceRequired = false) {
+      const raw = amountInput.value.trim();
+      const val = parseFloat(raw);
+
+      if (raw === '') {
+        if (forceRequired) {
+          amountInput.classList.add('invalid');
+          amountErrorText.textContent = `Minimum withdrawal is ${WITHDRAWAL_CONFIG.minAmount} BDT.`;
+          amountError.classList.add('show');
+        } else {
+          amountInput.classList.remove('invalid');
+          amountError.classList.remove('show');
+        }
+        return false;
+      }
+
+      if (isNaN(val) || val < WITHDRAWAL_CONFIG.minAmount) {
+        amountInput.classList.add('invalid');
+        amountErrorText.textContent = `Minimum withdrawal is ${WITHDRAWAL_CONFIG.minAmount} BDT.`;
+        amountError.classList.add('show');
+        return false;
+      }
+
+      if (val > state.balance) {
+        amountInput.classList.add('invalid');
+        amountErrorText.textContent = 'Insufficient available balance.';
+        amountError.classList.add('show');
+        return false;
+      }
+
+      amountInput.classList.remove('invalid');
+      amountError.classList.remove('show');
+      return true;
+    }
+
+    amountInput.addEventListener('input', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      validateAmount(false);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.amount;
+        amountInput.value = v === 'max' ? state.balance.toFixed(2) : v;
+        validateAmount(true);
+      });
+    });
+
+    // 4. Confirm -> Open Authenticator PIN Modal
+    const authModal = document.getElementById('authModal');
+    const otpRow = document.getElementById('otpRow');
+    const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
+    const otpErrMsg = document.getElementById('otpErrMsg');
+
+    function resetOtp(clearError = true) {
+      otpBoxes.forEach(box => {
+        box.value = '';
+        if (clearError) box.classList.remove('error');
+      });
+      if (clearError) otpErrMsg.classList.remove('show');
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      if (!state.wallets.length) {
+        showToast('Please bind a payout account first.');
+        return;
+      }
+      if (!validateAmount(true)) {
+        amountInput.focus();
+        return;
+      }
+      resetOtp(true);
+      authModal.classList.add('open');
+      setTimeout(() => otpBoxes[0].focus(), 80);
+    });
+
+    document.getElementById('closeAuthBtn').addEventListener('click', () => {
+      authModal.classList.remove('open');
+    });
+
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        const digit = e.target.value.replace(/\D/g, '');
+        e.target.value = digit ? digit[0] : '';
+        otpBoxes.forEach(b => b.classList.remove('error'));
+        otpErrMsg.classList.remove('show');
+        if (e.target.value && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
+      });
+
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        } else if (e.key === 'Enter') {
+          document.getElementById('verifyBtn').click();
+        }
+      });
+
+      box.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData)
+          .getData('text')
+          .replace(/\D/g, '')
+          .slice(0, 6);
+        if (!text) return;
+        text.split('').forEach((ch, i) => {
+          if (otpBoxes[i]) otpBoxes[i].value = ch;
+        });
+        otpBoxes[Math.min(text.length, 5)].focus();
+      });
+    });
+
+    // 5. Verify PIN -> Show Receipt Modal
+    const receiptModal = document.getElementById('receiptModal');
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      const code = otpBoxes.map(b => b.value).join('');
+      if (code !== WITHDRAWAL_CONFIG.validAuthenticatorCode) {
+        otpErrMsg.classList.add('show');
+        otpBoxes.forEach(b => b.classList.add('error'));
+        otpRow.classList.remove('shake');
+        void otpRow.offsetWidth;
+        otpRow.classList.add('shake');
+        setTimeout(() => {
+          resetOtp(false);
+          otpBoxes[0].focus();
+        }, 360);
+        return;
+      }
+
+      const amount = parseFloat(amountInput.value);
+      const wallet = state.wallets[state.selectedIndex];
+      const refId = 'WD-' + Math.floor(100000 + Math.random() * 900000);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
+                      ', ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      state.balance -= amount;
+      document.getElementById('balanceAmount').textContent = formatMoney(state.balance);
+
+      document.getElementById('recId').textContent = refId;
+      document.getElementById('recWallet').textContent = `${wallet.method} (${wallet.number || wallet.fullNumber})`;
+      document.getElementById('recAmount').textContent = `${formatMoney(amount)} BDT`;
+      document.getElementById('recTime').textContent = dateStr;
+
+      authModal.classList.remove('open');
+      receiptModal.classList.add('open');
+
+      amountInput.value = '';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    });
+
+    document.getElementById('receiptDoneBtn').addEventListener('click', () => {
+      receiptModal.classList.remove('open');
+    });
+
+    [authModal, receiptModal].forEach(ov => {
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) ov.classList.remove('open');
+      });
+    });
+
+    // Boot
+    state.wallets = loadBoundWallets();
+    renderWallets();
+  </script>
+</body>
+</html>

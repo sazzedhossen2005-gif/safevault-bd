@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wallet — SafeVault BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #133A63;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --green: #0F766E;
+      --green-bg: #F0FDFA;
+      --green-border: #CCFBF1;
+      --danger: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+
+    .top-link {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .content {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .main-card {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .main-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .main-balance {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      height: 38px;
+      border-radius: 8px;
+      border: none;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 2px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .sub-wallet-row {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sub-wallet-row:last-child {
+      border-bottom: none;
+    }
+
+    .sub-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .sub-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    .btn-transfer {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-transfer:active {
+      background: #E2E8F0;
+    }
+
+    .ledger-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ledger-row:last-child {
+      border-bottom: none;
+    }
+
+    .ledger-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .ledger-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .ledger-amt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .ledger-status {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Bottom Navigation (62px) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy);
+    }
+
+    /* Transfer Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 37, 69, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 456px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(11, 37, 69, 0.25);
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(18px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .route-box {
+      background: #F4F6F9;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .route-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .route-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .route-wallet {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .route-bal {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .route-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .route-divider::before,
+    .route-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      overflow: hidden;
+      height: 46px;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--navy);
+    }
+
+    .amount-input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      outline: none;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      background: transparent;
+    }
+
+    .max-btn {
+      height: 32px;
+      margin-right: 7px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F4F6F9;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .max-btn:active {
+      background: #E2E8F0;
+    }
+
+    .error-msg {
+      min-height: 18px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      height: 42px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      height: 42px;
+      border-radius: 9px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm:active {
+      background: var(--navy-mid);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 15px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 70;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(11, 37, 69, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    /* Unified Master Chrome (from profile.html) */
+    :root {
+      --navy-deep: #0B2545;
+      --navy-mid: #133A63;
+      --navy-accent: #1D4E89;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-light: #F1F5F9;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --icon-bg: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell,
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      box-shadow: none;
+    }
+
+    /* Unified 50px Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-sizing: border-box;
+      height: calc(50px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Unified Back Button */
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:active {
+      background: var(--icon-bg);
+    }
+
+    .back-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid var(--navy-accent);
+      outline-offset: 2px;
+    }
+
+    /* Unified Bottom Navigation Dock (from profile.html) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2.5px;
+      border-radius: 0 0 2px 2px;
+      background: var(--navy-deep);
+    }
+
+    a.top-link, a.btn-secondary { text-decoration: none; }
+    a.top-link { display: inline-flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <h1>Wallet</h1>
+      <a class="top-link" href="transaction-history.html">History</a>
+    </header>
+
+    <main class="content">
+      <section class="main-card" aria-label="Main Wallet">
+        <div class="main-label">Main Wallet Balance</div>
+        <div class="main-balance" id="mainBalanceText">34,840.00</div>
+        <div class="btn-row">
+          <button class="btn-primary" type="button" data-page="top-up.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
+            <span>Top-Up</span>
+          </button>
+          <a class="btn-secondary" href="withdrawal.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+            <span>Withdraw</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="section-label">Sub-Wallets</div>
+      <section class="card" aria-label="Sub-wallets">
+        <div class="sub-wallet-row">
+          <div>
+            <div class="sub-name">Fixed Profit Wallet</div>
+            <div class="sub-amount" id="profitBalanceText">60.00</div>
+          </div>
+          <button class="btn-transfer" type="button" data-source="profit">Transfer</button>
+        </div>
+
+        <div class="sub-wallet-row">
+          <div>
+            <div class="sub-name">Refer Commission Wallet</div>
+            <div class="sub-amount" id="referBalanceText">455.00</div>
+          </div>
+          <button class="btn-transfer" type="button" data-source="refer">Transfer</button>
+        </div>
+      </section>
+
+      <div class="section-label">Recent Ledger</div>
+      <section class="card" aria-label="Recent wallet transactions" id="ledgerList">
+        <div class="ledger-row">
+          <div>
+            <div class="ledger-title">Top-Up</div>
+            <div class="ledger-meta">bKash •••4412 · 17 Dec, 17:11</div>
+          </div>
+          <div class="ledger-right">
+            <div class="ledger-amt">+25,000.00</div>
+            <span class="ledger-status">Completed</span>
+          </div>
+        </div>
+
+        <div class="ledger-row">
+          <div>
+            <div class="ledger-title">Refer Commission</div>
+            <div class="ledger-meta">Level 1 Bonus · 18 Dec, 14:20</div>
+          </div>
+          <div class="ledger-right">
+            <div class="ledger-amt">+125.00</div>
+            <span class="ledger-status">Completed</span>
+          </div>
+        </div>
+
+        <div class="ledger-row">
+          <div>
+            <div class="ledger-title">Fixed Profit Payout</div>
+            <div class="ledger-meta">Learners Lock · 19 Dec, 15:11</div>
+          </div>
+          <div class="ledger-right">
+            <div class="ledger-amt">+12.00</div>
+            <span class="ledger-status">Completed</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="nav-item" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="fixed-deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="10"/><line x1="9" y1="21" x2="9" y2="10"/><line x1="15" y1="21" x2="15" y2="10"/><line x1="19" y1="21" x2="19" y2="10"/><polygon points="12 2 20 7 4 7 12 2"/></svg>
+      <span>Fixed Deposit</span>
+    </a>
+    <a class="nav-item active" href="wallet.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+    <!-- Transfer Popup -->
+    <div class="modal-backdrop" id="transferModal" aria-hidden="true">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <div class="modal-title" id="modalTitle">Transfer to Main Wallet</div>
+          <button class="modal-close" type="button" id="closeModalBtn" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="route-box">
+          <div class="route-row">
+            <div>
+              <div class="route-label">From Wallet</div>
+              <div class="route-wallet" id="sourceWalletName">Fixed Profit Wallet</div>
+            </div>
+            <div class="route-bal" id="sourceWalletBal">60.00</div>
+          </div>
+
+          <div class="route-divider">Transfer To</div>
+
+          <div class="route-row">
+            <div>
+              <div class="route-label">To Wallet</div>
+              <div class="route-wallet">Main Wallet</div>
+            </div>
+            <div class="route-bal" id="destWalletBal">34,840.00</div>
+          </div>
+        </div>
+
+        <div class="input-label">
+          <label for="transferAmount">Amount</label>
+          <span style="color: var(--muted); font-weight: 500;" id="availableHint">Available: 60.00</span>
+        </div>
+
+        <div class="input-wrap">
+          <input
+            class="amount-input"
+            id="transferAmount"
+            type="number"
+            inputmode="decimal"
+            step="0.01"
+            min="0.01"
+            placeholder="0.00"
+          />
+          <button class="max-btn" type="button" id="maxBtn">Max</button>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel" type="button" id="cancelModalBtn">Cancel</button>
+          <button class="btn-confirm" type="button" id="confirmTransferBtn">Confirm Transfer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const state = {
+      main: 34840.00,
+      profit: 60.00,
+      refer: 455.00
+    };
+
+    const walletMeta = {
+      profit: { name: 'Fixed Profit Wallet', key: 'profit' },
+      refer: { name: 'Refer Commission Wallet', key: 'refer' }
+    };
+
+    let activeSource = null;
+
+    const mainBalanceText = document.getElementById('mainBalanceText');
+    const profitBalanceText = document.getElementById('profitBalanceText');
+    const referBalanceText = document.getElementById('referBalanceText');
+    const ledgerList = document.getElementById('ledgerList');
+
+    const modal = document.getElementById('transferModal');
+    const sourceWalletName = document.getElementById('sourceWalletName');
+    const sourceWalletBal = document.getElementById('sourceWalletBal');
+    const destWalletBal = document.getElementById('destWalletBal');
+    const availableHint = document.getElementById('availableHint');
+    const transferAmount = document.getElementById('transferAmount');
+    const errorMsg = document.getElementById('errorMsg');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function fmt(num) {
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function renderBalances() {
+      mainBalanceText.textContent = fmt(state.main);
+      profitBalanceText.textContent = fmt(state.profit);
+      referBalanceText.textContent = fmt(state.refer);
+      destWalletBal.textContent = fmt(state.main);
+
+      if (activeSource) {
+        const current = state[walletMeta[activeSource].key];
+        sourceWalletBal.textContent = fmt(current);
+        availableHint.textContent = 'Available: ' + fmt(current);
+      }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function openModal(source) {
+      activeSource = source;
+      const meta = walletMeta[source];
+      const current = state[meta.key];
+
+      sourceWalletName.textContent = meta.name;
+      sourceWalletBal.textContent = fmt(current);
+      destWalletBal.textContent = fmt(state.main);
+      availableHint.textContent = 'Available: ' + fmt(current);
+      transferAmount.value = '';
+      errorMsg.textContent = '';
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => transferAmount.focus(), 60);
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      activeSource = null;
+    }
+
+    document.querySelectorAll('.btn-transfer').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn.dataset.source));
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('maxBtn').addEventListener('click', () => {
+      if (!activeSource) return;
+      const current = state[walletMeta[activeSource].key];
+      transferAmount.value = current > 0 ? current.toFixed(2) : '';
+      errorMsg.textContent = '';
+    });
+
+    document.getElementById('confirmTransferBtn').addEventListener('click', () => {
+      if (!activeSource) return;
+      const meta = walletMeta[activeSource];
+      const available = state[meta.key];
+      const amount = parseFloat(transferAmount.value);
+
+      if (isNaN(amount) || amount <= 0) {
+        errorMsg.textContent = 'Enter a valid transfer amount.';
+        return;
+      }
+      if (amount > available + 1e-9) {
+        errorMsg.textContent = 'Amount exceeds available balance.';
+        return;
+      }
+
+      const cleanAmount = Math.min(amount, available);
+      state[meta.key] = Number((available - cleanAmount).toFixed(2));
+      state.main = Number((state.main + cleanAmount).toFixed(2));
+
+      renderBalances();
+
+      const row = document.createElement('div');
+      row.className = 'ledger-row';
+      row.innerHTML = `
+        <div>
+          <div class="ledger-title">Transfer to Main</div>
+          <div class="ledger-meta">${meta.name} · Just now</div>
+        </div>
+        <div class="ledger-right">
+          <div class="ledger-amt">+${fmt(cleanAmount)}</div>
+          <span class="ledger-status">Completed</span>
+        </div>
+      `;
+      ledgerList.prepend(row);
+
+      closeModal();
+      showToast(`Transferred ${fmt(cleanAmount)} to Main Wallet`);
+    });
+
+    if (location.hash === '#withdraw') {
+      window.location.replace('withdrawal.html');
+    }
+
+    document.querySelectorAll('[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetPage = btn.getAttribute('data-page');
+        if (targetPage === 'top-up.html') {
+          showToast('Use Deposit on Home to add funds to this wallet');
+          return;
+        }
+        window.location.href = targetPage;
+      });
+    });
+
+    renderBalances();
+  </script>
+</body>
+</html>
